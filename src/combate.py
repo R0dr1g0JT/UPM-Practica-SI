@@ -1,5 +1,3 @@
-import time
-import sys
 import random
 import pandas as pd
 import os
@@ -25,19 +23,51 @@ def elegir_pokemon(csv_file_p, csv_file_a):
         return None
 
 
+def calcular_dano(atacante, defensor, ataque):
+    N = 60  # Nivel del Pokémon atacante
+    B = 1  # Bonificación del mismo tipo
+    V = random.randint(85, 100)  # Variación de daño
+    P = ataque.power  # Potencia del ataque
+    E = 1  # Efectividad inicial, modificable si se agregan tablas de efectividad
+    if ataque.category == 'Physical':
+        A = atacante.attack
+        D = defensor.defense
+    if ataque.category == 'Special':
+        A = atacante.sp_attack
+        D = defensor.sp_defense
+    if ataque.type in [atacante.type1, atacante.type2]:
+        B = 1.5
+    dano = 0.01 * B * E * V * (((0.2 * N + 1) * A * P) / (25 * D) + 2)
+    return int(dano)
+
+
 def turno_jugador(jugador, enemigo):
-    print(f"\nTurno de {jugador['nombre']} ({jugador['pokemon'].nombre}):")
-    print(f"{jugador['pokemon'].nombre} ataca a {enemigo['pokemon'].nombre}!")
-    # El daño está basado en el valor de ataque del Pokémon
-    dano = random.randint(5, jugador['pokemon'].attack)  # Usamos el atributo `attack` del Pokémon
+    atacante = jugador['pokemon']
+    defensor = enemigo['pokemon']
+    print(f"\nTurno de {jugador['nombre']} ({atacante.nombre}):")
+    print("Elige un ataque:")
+    for i, ataque in enumerate(atacante.attack_list, 1):  # Suponiendo que los ataques están en `attacks`
+        print(f"{i}. {ataque.name} ({ataque.type} - {ataque.category}): Potencia {ataque.power}")
+
+    while True:
+        eleccion = int(input("Ingresa el número del ataque: "))
+        if 1 <= eleccion <= len(atacante.attack_list):
+            ataque_seleccionado = atacante.attack_list[eleccion - 1]
+            break
+        else:
+            print("Elección inválida. Intenta de nuevo.")
+    accuracy = ataque_seleccionado.accuracy
+    if random.uniform(0, 100) > accuracy:
+        print(f"¡{atacante.nombre} usó {ataque_seleccionado.name} pero falló!")
+        return False
+    dano = calcular_dano(atacante, defensor, ataque_seleccionado)
     enemigo['vida'] -= dano
-    print(f"¡{jugador['pokemon'].nombre} hizo {dano} de daño!")
-    # Verifica si el enemigo ha sido derrotado
+    print(f"¡{atacante.nombre} usó {ataque_seleccionado.name} e infligió {dano} de daño!")
+    print(f"¡{enemigo['nombre']} le queda {enemigo['vida']} de vida!")
     if enemigo['vida'] <= 0:
-        print(f"¡{enemigo['pokemon'].nombre} ha sido derrotado!")
+        print(f"¡{defensor.nombre} ha sido derrotado!")
         return True
     return False
-
 
 def juego():
     base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -53,11 +83,12 @@ def juego():
         "pokemon": elegir_pokemon(csv_path_pokemons, csv_path_attacks),
     }
     # Actualizar los jugadores con los atributos del Pokémon elegido
-    jugador1['vida'] = jugador1['pokemon']['HP']
-    jugador1['ataque'] = jugador1['pokemon']['Attack']
-    jugador2['vida'] = jugador2['pokemon']['HP']
-    jugador2['ataque'] = jugador2['pokemon']['Attack']
-    print(f"\n¡Comienza la batalla entre {jugador1['pokemon']['Name']} y {jugador2['pokemon']['Name']}!")
+    jugador1['vida'] = jugador1['pokemon'].hp_max
+    jugador1['ataque'] = jugador1['pokemon'].attack
+    jugador2['vida'] = jugador2['pokemon'].hp_max
+    jugador2['ataque'] = jugador2['pokemon'].attack
+
+    print(f"\n¡Comienza la batalla entre {jugador1['pokemon'].nombre} y {jugador2['pokemon'].nombre}!")
     # Ciclo de batalla
     while True:
         if turno_jugador(jugador1, jugador2):
