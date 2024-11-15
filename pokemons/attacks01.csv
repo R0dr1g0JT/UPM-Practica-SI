@@ -1,0 +1,94 @@
+"Name","Type","Category","Power"
+"Burbuja","Water","Special",40
+"Cascada","Water","Physical",80
+"Hidrobomba","Water","Special",110
+"Martillazo","Water","Physical",100
+"Pistola agua","Water","Special",40
+"Rayo burbuja","Water","Special",65
+"Surf","Water","Special",90
+"Tenaza","Water","Physical",35
+"Chupavidas","Bug","Physical",80
+"Doble ataque","Bug","Physical",25
+"Pin misil","Bug","Physical",25
+"Furia dragón","Dragon","Special",40
+"Impactrueno","Electric","Special",40
+"Puño trueno","Electric","Physical",75
+"Rayo","Electric","Special",90
+"Trueno","Electric","Special",70
+"Tinieblas","Ghost","Special",50
+"Lengüetazo","Ghost","Physical",30
+"Ascuas","Fire","Special",40
+"Giro fuego","Fire","Special",35
+"Lanzallamas","Fire","Special",90
+"Llamarada","Fire","Special",110
+"Puño fuego","Fire","Physical",75
+"Puño hielo","Ice","Physical",75
+"Rayo aurora","Ice","Special",65
+"Rayo hielo","Ice","Special",90
+"Contraataque","Fighting","Physical",25
+"Doble patada","Fighting","Physical",30
+"Movimiento sísmico","Fighting","Physical",90
+"Patada baja","Fighting","Physical",45
+"Patada giro","Fighting","Physical",60
+"Patada salto","Fighting","Physical",100
+"Patada salto alta","Fighting","Physical",130
+"Sumisión","Fighting","Physical",80
+"Agarre","Normal","Physical",55
+"Arañazo","Normal","Physical",40
+"Atadura","Normal","Physical",15
+"Ataque furia","Normal","Physical",15
+"Ataque rápido","Normal","Physical",40
+"Bomba huevo","Normal","Physical",100
+"Cabezazo","Normal","Physical",130
+"Clavo cañon","Normal","Physical",20
+"Cornada","Normal","Physical",65
+"Corte","Normal","Physical",50
+"Cuchillada","Normal","Physical",70
+"Derribo","Normal","Physical",90
+"Destructor","Normal","Physical",40
+"Día de pago","Normal","Physical",40
+"Doble filo","Normal","Physical",120
+"Doble bofetón","Normal","Physical",15
+"Fuerza","Normal","Physical",80
+"Furia","Normal","Physical",20
+"Golpe","Normal","Physical",120
+"Golpe cabeza","Normal","Physical",70
+"Golpe cuerpo","Normal","Physical",85
+"Golpe kárate","Normal","Physical",50
+"Golpes furia","Normal","Physical",18
+"Hiper colmillo","Normal","Physical",80
+"Mega patada","Normal","Physical",120
+"Mega puño","Normal","Physical",80
+"Mordisco","Normal","Physical",60
+"Pisotón","Normal","Physical",65
+"Placaje","Normal","Physical",40
+"Atizar","Normal","Physical",80
+"Presa","Normal","Physical",15
+"Puño cometa","Normal","Physical",18
+"Puño mareo","Normal","Physical",70
+"Constricción","Normal","Physical",15
+"Restricción","Normal","Physical",10
+"Hiperrayo","Normal","Special",150
+"Rapidez","Normal","Special",60
+"Tornado","Normal","Special",40
+"Triataque","Normal","Special",80
+"Viento cortante","Normal","Special",80
+"Come sueños","Psychic","Special",100
+"Confusión","Psychic","Special",50
+"Psicorrayo","Psychic","Special",65
+"Psíquico","Psychic","Special",90
+"Avalancha","Rock","Physical",75
+"Lanzarrocas","Rock","Physical",50
+"Excavar","Ground","Physical",80
+"Hueso palo","Ground","Physical",65
+"Huesomerang","Ground","Physical",50
+"Terremoto","Ground","Physical",100
+"Picotazo venenoso","Poison","Physical",15
+"Ácido","Poison","Special",40
+"Polución","Poison","Special",30
+"Residuos","Poison","Special",65
+"Ataque aéreo","Flying","Physical",140
+"Ataque ala","Flying","Physical",60
+"Pico taladro","Flying","Physical",80
+"Picotazo","Flying","Physical",35
+"Vuelo","Flying","Physical",90
