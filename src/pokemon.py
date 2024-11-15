@@ -63,10 +63,6 @@ class Pokemon:
         self.sp_defense += int(evs_distribuidos[4]/4)
         self.speed += int(evs_distribuidos[5]/4)
 
-
-def cargar_pokemon(csv_file):
-    return pd.read_csv(csv_file)
-
 def crear_pokemon_por_tipo(dataframe, tipo):
     pokemon_filtrados = dataframe[(dataframe['Type1'] == tipo) | (dataframe['Type2'] == tipo)]
     pokemon_seleccionado = pokemon_filtrados.sample().iloc[0]

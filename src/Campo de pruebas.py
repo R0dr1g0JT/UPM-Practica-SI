@@ -5,6 +5,9 @@ import pandas as pd
 import os
 from src.pokemon import Pokemon
 
+def cargar_pokemon(csv_file):
+    return pd.read_csv(csv_file)
+
 base_dir = os.path.dirname(os.path.abspath(__file__))  # Carpeta actual del archivo python
 csv_path = os.path.join(base_dir, "../pokemons/gen01.csv")  # Ruta relativa al CSV
 
