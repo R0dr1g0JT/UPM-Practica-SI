@@ -63,8 +63,8 @@ class Pokemon:
         self.sp_defense += int(evs_distribuidos[4]/4)
         self.speed += int(evs_distribuidos[5]/4)
 
-def crear_pokemon_por_tipo(dataframe, tipo):
-    pokemon_filtrados = dataframe[(dataframe['Type1'] == tipo) | (dataframe['Type2'] == tipo)]
+def crear_pokemon_por_id(dataframe, id_poke):
+    pokemon_filtrados = dataframe[(dataframe['ID_p'] == id_poke)]
     pokemon_seleccionado = pokemon_filtrados.sample().iloc[0]
     return Pokemon(
         nombre=pokemon_seleccionado['Name'],
@@ -78,3 +78,4 @@ def crear_pokemon_por_tipo(dataframe, tipo):
         sp_defense=pokemon_seleccionado['Sp.Def'],
         speed=pokemon_seleccionado['Speed']
     )
+

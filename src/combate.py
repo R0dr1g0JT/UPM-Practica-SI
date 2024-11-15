@@ -3,7 +3,8 @@ import sys
 import random
 import pandas as pd
 import os
-from src.pokemon import Pokemon
+from src.pokemon import Pokemon, crear_pokemon_por_id
+
 
 def cargar_pokemon(csv_file):
     return pd.read_csv(csv_file)
@@ -16,23 +17,50 @@ def elegir_pokemon(csv_file):
         print(f"{i}. {nombre}")
     eleccion = int(input("Ingresa el número de tu elección: "))
     if 1 <= eleccion <= len(pokemon_nombres):
-        return df_pokemon.iloc[eleccion - 1]  # Devuelve toda la fila del Pokémon elegido
+        pokemon_elegido = crear_pokemon_por_id(df_pokemon, eleccion)
+        return pokemon_elegido
     else:
         print("Elección inválida.")
         return None
 
+def calcular_dano(jugador, enemigo, ataque_fisico=True):
+    # Parámetros fijos
+    N = 100  # Nivel del Pokemón
+    P = 1    # Poder del ataque
+    E = 1    # Efectividad
+    B = 1    # Bonificación de mismo tipo
+    V = random.randint(85, 100)  # Variación entre 85 y 100
+
+    # Determinar el valor de A (ataque)
+    if ataque_fisico:
+        A = jugador['pokemon'].attack  # Ataque físico
+    else:
+        A = jugador['pokemon'].sp_attack  # Ataque especial
+
+    # Determinar el valor de D (defensa del enemigo)
+    if ataque_fisico:
+        D = enemigo['pokemon'].defense  # Defensa física del enemigo
+    else:
+        D = enemigo['pokemon'].sp_defense  # Defensa especial del enemigo
+
+    # Aplicar la fórmula del daño
+    dano = 0.01 * B * E * V * (((0.2 * N + 1) * A * P) / (25 * D) + 2)
+
+    return dano
+
 def turno_jugador(jugador, enemigo):
-    print(f"\nTurno de {jugador['nombre']} ({jugador['pokemon']['Name']}):")
-    print(f"{jugador['pokemon']['Name']} ataca a {enemigo['pokemon']['Name']}!")
+    print(f"\nTurno de {jugador['nombre']} ({jugador['pokemon'].nombre}):")
+    print(f"{jugador['pokemon'].nombre} ataca a {enemigo['pokemon'].nombre}!")
     # El daño está basado en el valor de ataque del Pokémon
-    dano = random.randint(5, jugador['pokemon']['Attack'])
+    dano = random.randint(5, jugador['pokemon'].attack)  # Usamos el atributo `attack` del Pokémon
     enemigo['vida'] -= dano
-    print(f"¡{jugador['pokemon']['Name']} hizo {dano} de daño!")
+    print(f"¡{jugador['pokemon'].nombre} hizo {dano} de daño!")
     # Verifica si el enemigo ha sido derrotado
     if enemigo['vida'] <= 0:
-        print(f"¡{enemigo['pokemon']['Name']} ha sido derrotado!")
+        print(f"¡{enemigo['pokemon'].nombre} ha sido derrotado!")
         return True
     return False
+
 
 def juego():
     base_dir = os.path.dirname(os.path.abspath(__file__))
