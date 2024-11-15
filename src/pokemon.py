@@ -3,12 +3,14 @@ import sys
 import random
 import pandas as pd
 import os
-
-def imprimir_con_retraso(s):
-    for c in s:
-        sys.stdout.write(c)
-        sys.stdout.flush()
-        time.sleep(0.05)
+class Attack:
+    def __init__(self, name, type, category, power, accuracy, pp):  # Cambiado de __intit__ a __init__
+        self.name = name
+        self.type = type
+        self.category = category
+        self.power = power
+        self.accuracy = accuracy
+        self.pp = pp
 
 class Pokemon:
     def __init__(self, nombre, type1, type2, total, hp_max, attack, defense, sp_attack, sp_defense, speed):
@@ -22,7 +24,7 @@ class Pokemon:
         self.sp_attack = sp_attack
         self.sp_defense = sp_defense
         self.speed = speed
-        self.sumar_evs()  #-----> Para más adelante
+        #self.sumar_evs()  #-----> Para más adelante
         self.attack_list = [None] * 4
 
     def distribuir_evs(self):
@@ -64,29 +66,35 @@ class Pokemon:
         self.sp_defense += int(evs_distribuidos[4]/4)
         self.speed += int(evs_distribuidos[5]/4)
 
-def crear_pokemon_por_id(dataframe_p, dataframe_a, id_poke):
-    pokemon_filtrados = dataframe_p[(dataframe_p['ID_p'] == id_poke)]
-    pokemon_seleccionado = pokemon_filtrados.sample().iloc[0]
-    type1 = pokemon_seleccionado['Type1']
-    type2 = pokemon_seleccionado['Type2']
-    ataques_type1 = dataframe_a[dataframe_a['Type'] == type1].sample(n=2, replace=True)
-    if type2 and type2 != "None":  # Si hay un segundo tipo
-        ataques_type2 = dataframe_a[dataframe_a['Type'] == type2].sample(n=2, replace=True)
-    else:  # Si no hay segundo tipo, usar ataques de tipo Normal
-        ataques_type2 = dataframe_a[dataframe_a['Type'] == "Normal"].sample(n=2, replace=True)
-    # Combinar ataques seleccionados
-    ataques = pd.concat([ataques_type1, ataques_type2]).sample(frac=1).reset_index(drop=True)
-    return Pokemon(
-        nombre=pokemon_seleccionado['Name'],
-        type1=type1,
-        type2=type2,
-        total=pokemon_seleccionado['Total'],
-        hp_max=pokemon_seleccionado['HP'],
-        attack=pokemon_seleccionado['Attack'],
-        defense=pokemon_seleccionado['Defense'],
-        sp_attack=pokemon_seleccionado['Sp.Atk'],
-        sp_defense=pokemon_seleccionado['Sp.Def'],
-        speed=pokemon_seleccionado['Speed'],
-        attack_list=ataques[['Name', 'Type', 'Category', 'Power']].to_dict(orient='records')  # Guardar ataques como lista de diccionarios
-    )
 
+def crear_pokemon_por_id(dataframe_p, dataframe_a, id_poke):
+    datos_pokemon = dataframe_p[dataframe_p['ID_p'] == id_poke].iloc[0]
+    nombre = datos_pokemon['Name']
+    type1 = datos_pokemon['Type1']
+    type2 = datos_pokemon['Type2']
+    total = datos_pokemon['Total']
+    hp_max = datos_pokemon['HP']
+    attack = datos_pokemon['Attack']
+    defense = datos_pokemon['Defense']
+    sp_attack = datos_pokemon['Sp.Atk']
+    sp_defense = datos_pokemon['Sp.Def']
+    speed = datos_pokemon['Speed']
+    nuevo_pokemon = Pokemon(nombre, type1, type2, total, hp_max, attack, defense, sp_attack, sp_defense, speed)
+
+    ataques_tipo1 = dataframe_a[dataframe_a['Type'] == type1]
+    ataques_tipo2 = dataframe_a[dataframe_a['Type'] == type2] if type2 else dataframe_a[dataframe_a['Type'] == 'Normal']
+    ataques_tipo1 = ataques_tipo1.sample(min(2, len(ataques_tipo1)))
+    ataques_tipo2 = ataques_tipo2.sample(min(2, len(ataques_tipo2)))
+    ataques = pd.concat([ataques_tipo1, ataques_tipo2]).reset_index(drop=True)
+
+    for i, (_, ataques) in enumerate(ataques.iterrows()):
+        name = ataques['Name'],
+        type = ataques['Type'],
+        category = ataques['Category'],
+        power = ataques['Power'],
+        accuracy = ataques['Accuracy'],
+        pp = ataques['PP']
+        nuevo_ataque = Attack(name, type, category, power, accuracy, pp)
+        nuevo_pokemon.attack_list[i] = nuevo_ataque
+
+    return nuevo_pokemon
