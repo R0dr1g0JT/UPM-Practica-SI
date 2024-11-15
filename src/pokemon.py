@@ -23,6 +23,7 @@ class Pokemon:
         self.sp_defense = sp_defense
         self.speed = speed
         self.sumar_evs()  #-----> Para más adelante
+        self.attack_list = [None] * 4
 
     def distribuir_evs(self):
         # Generar 6 números aleatorios iniciales
@@ -63,19 +64,29 @@ class Pokemon:
         self.sp_defense += int(evs_distribuidos[4]/4)
         self.speed += int(evs_distribuidos[5]/4)
 
-def crear_pokemon_por_id(dataframe, id_poke):
-    pokemon_filtrados = dataframe[(dataframe['ID_p'] == id_poke)]
+def crear_pokemon_por_id(dataframe_p, dataframe_a, id_poke):
+    pokemon_filtrados = dataframe_p[(dataframe_p['ID_p'] == id_poke)]
     pokemon_seleccionado = pokemon_filtrados.sample().iloc[0]
+    type1 = pokemon_seleccionado['Type1']
+    type2 = pokemon_seleccionado['Type2']
+    ataques_type1 = dataframe_a[dataframe_a['Type'] == type1].sample(n=2, replace=True)
+    if type2 and type2 != "None":  # Si hay un segundo tipo
+        ataques_type2 = dataframe_a[dataframe_a['Type'] == type2].sample(n=2, replace=True)
+    else:  # Si no hay segundo tipo, usar ataques de tipo Normal
+        ataques_type2 = dataframe_a[dataframe_a['Type'] == "Normal"].sample(n=2, replace=True)
+    # Combinar ataques seleccionados
+    ataques = pd.concat([ataques_type1, ataques_type2]).sample(frac=1).reset_index(drop=True)
     return Pokemon(
         nombre=pokemon_seleccionado['Name'],
-        type1=pokemon_seleccionado['Type1'],
-        type2=pokemon_seleccionado['Type2'],
+        type1=type1,
+        type2=type2,
         total=pokemon_seleccionado['Total'],
         hp_max=pokemon_seleccionado['HP'],
         attack=pokemon_seleccionado['Attack'],
         defense=pokemon_seleccionado['Defense'],
         sp_attack=pokemon_seleccionado['Sp.Atk'],
         sp_defense=pokemon_seleccionado['Sp.Def'],
-        speed=pokemon_seleccionado['Speed']
+        speed=pokemon_seleccionado['Speed'],
+        attack_list=ataques[['Name', 'Type', 'Category', 'Power']].to_dict(orient='records')  # Guardar ataques como lista de diccionarios
     )
 
