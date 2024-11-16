@@ -79,7 +79,7 @@ def turno_jugador(jugador, enemigo):
 
 def juego():
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    csv_path_pokemons = os.path.join(base_dir, "../pokemons/gen01.csv")
+    csv_path_pokemons = os.path.join(base_dir, "../pokemons/gen01only3.csv")
     csv_path_attacks = os.path.join(base_dir, "../pokemons/attacks01.csv")
     # Configurar jugadores
     jugador1 = {
