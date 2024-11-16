@@ -1,11 +1,12 @@
 import random
 import pandas as pd
 import os
-from src.pokemon import Pokemon, crear_pokemon_por_id
+from src.pokemon import crear_pokemon_por_id
 
 
 def cargar_csv(csv_file):
     return pd.read_csv(csv_file)
+
 
 def elegir_pokemon(csv_file_p, csv_file_a):
     df_pokemon = cargar_csv(csv_file_p)
@@ -24,29 +25,36 @@ def elegir_pokemon(csv_file_p, csv_file_a):
 
 
 def calcular_dano(atacante, defensor, ataque):
-    N = 60  # Nivel del Pokémon atacante
+    Lvl = 60  # Nivel del Pokémon atacante
     B = 1  # Bonificación del mismo tipo
     V = random.randint(85, 100)  # Variación de daño
     P = ataque.power  # Potencia del ataque
     E = 1  # Efectividad inicial, modificable si se agregan tablas de efectividad
+
     if ataque.category == 'Physical':
         A = atacante.attack
         D = defensor.defense
-    if ataque.category == 'Special':
+    else:  # ataque.category == 'Special'
         A = atacante.sp_attack
         D = defensor.sp_defense
-    if ataque.type in [atacante.type1, atacante.type2]:
+
+    if ataque.typ in [atacante.type1, atacante.type2]:
         B = 1.5
-    dano = 0.01 * B * E * V * (((0.2 * N + 1) * A * P) / (25 * D) + 2)
+
+    dano = 0.01 * B * E * V * (((0.2 * Lvl + 1) * A * P) / (25 * D) + 2)
     return int(dano)
+
 
 def turno_jugador(jugador, enemigo):
     atacante = jugador['pokemon']
     defensor = enemigo['pokemon']
     print(f"\nTurno de {jugador['nombre']} ({atacante.nombre}):")
     print("Elige un ataque:")
-    for i, ataque in enumerate(atacante.attack_list, 1):  # Suponiendo que los ataques están en `attacks`
-        print(f"{i}. {ataque.name} ({ataque.type} - {ataque.category}): Potencia {ataque.power}")
+    for i, ataque in enumerate(atacante.attack_list, 1):
+        if ataque:  # Verifica que no sea None
+            print(f"{i}. {ataque.name} ({ataque.typ} - {ataque.category}): Potencia {ataque.power}")
+        else:
+            print(f"{i}. [Ataque no disponible]")
 
     while True:
         eleccion = int(input("Ingresa el número del ataque: "))
@@ -67,6 +75,7 @@ def turno_jugador(jugador, enemigo):
         print(f"¡{defensor.nombre} ha sido derrotado!")
         return True
     return False
+
 
 def juego():
     base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -96,6 +105,7 @@ def juego():
         if turno_jugador(jugador2, jugador1):
             print(f"\n¡{jugador2['nombre']} gana!")
             break
+
 
 # Ejecutar el juego
 if __name__ == "__main__":
