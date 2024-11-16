@@ -9,6 +9,7 @@ class Attack:
         self.accuracy = accuracy
         self.pp = pp
 
+
 class Pokemon:
     def __init__(self, nombre, type1, type2, total, hp_max, attack, defense, sp_attack, sp_defense, speed):
         self.nombre = nombre

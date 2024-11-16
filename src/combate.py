@@ -40,7 +40,6 @@ def calcular_dano(atacante, defensor, ataque):
     dano = 0.01 * B * E * V * (((0.2 * N + 1) * A * P) / (25 * D) + 2)
     return int(dano)
 
-
 def turno_jugador(jugador, enemigo):
     atacante = jugador['pokemon']
     defensor = enemigo['pokemon']
