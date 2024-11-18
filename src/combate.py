@@ -7,7 +7,10 @@ def cargar_csv(csv_file):
     return pd.read_csv(csv_file, delimiter=';')
 
 def cargar_tabla_tipos(csv_path):
-    return pd.read_csv(csv_path, delimiter=';', index_col=0)
+    tabla = pd.read_csv(csv_path, delimiter=';', index_col=0)
+    tabla.index = tabla.index.str.strip()  # Limpiar espacios en índices
+    tabla.columns = tabla.columns.str.strip()  # Limpiar espacios en columnas
+    return tabla
 
 def elegir_pokemon(csv_file_p, csv_file_a):
     df_pokemon = cargar_csv(csv_file_p)
@@ -23,15 +26,19 @@ def elegir_pokemon(csv_file_p, csv_file_a):
     else:
         print("Elección inválida.")
         return None
-def calcular_efectividad(tabla_tipos, ataque, defensor):
-    tipo_ataque = ataque.typ
-    tipo1 = defensor.type1
-    tipo2 = defensor.type2
-    efectividad1 = tabla_tipos.loc[tipo1, tipo_ataque]
-    efectividad2 = tabla_tipos.loc[tipo2, tipo_ataque] if tipo2 else 1  # Si no hay segundo tipo, usar 1
 
-    # Calcular efectividad total
-    return float(efectividad1) * float(efectividad2)
+def calcular_efectividad(tabla_tipos, ataque, defensor):
+    tipo_ataque = ataque.typ.strip()  # Limpiar espacios
+    tipo1 = defensor.type1.strip()
+    tipo2 = defensor.type2.strip() if defensor.type2 else None
+    print(f"Tipo de ataque: {tipo_ataque}, Tipo defensor: {tipo1}, {tipo2}")
+    try:
+        efectividad1 = tabla_tipos.loc[tipo1, tipo_ataque]
+        efectividad2 = tabla_tipos.loc[tipo2, tipo_ataque] if tipo2 else 1.0
+        return float(efectividad1) * float(efectividad2)
+    except KeyError as e:
+        print(f"Error: Tipo no encontrado: {e}")
+        raise
 
 def calcular_dano(atacante, defensor, ataque, tabla_tipos):
     Lvl = 50  # Nivel del Pokémon atacante
@@ -95,6 +102,8 @@ def juego():
     csv_tabla_tipos = os.path.join(base_dir, "../pokemons/tabla_tipos_gen1.csv")
 
     tabla_tipos = cargar_tabla_tipos(csv_tabla_tipos)
+    print("Índices (Tipos Defensores):", tabla_tipos.index.tolist())
+    print("Columnas (Tipos Ataques):", tabla_tipos.columns.tolist())
 
     jugador1 = {
         "nombre": input("Jugador 1, ingresa tu nombre: "),
