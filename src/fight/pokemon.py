@@ -1,5 +1,5 @@
 import pandas as pd
-from src.attack import Attack
+from src.fight.attack import Attack
 
 class Pokemon:
     def __init__(self, nombre, type1, type2, hp_max, attack, defense, sp_attack, sp_defense, speed):

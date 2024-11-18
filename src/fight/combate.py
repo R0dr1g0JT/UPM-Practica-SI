@@ -1,11 +1,11 @@
 import os
-from src.turn import*
+from src.fight.turn import*
 
 def juego():
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    csv_path_pokemons = os.path.join(base_dir, "../pokemons/gen01only3.csv")
-    csv_path_attacks = os.path.join(base_dir, "../pokemons/attacks01.csv")
-    csv_tabla_tipos = os.path.join(base_dir, "../pokemons/tabla_tipos_gen1.csv")
+    csv_path_pokemons = os.path.join(base_dir, "../../pokemons/gen01only3.csv")
+    csv_path_attacks = os.path.join(base_dir, "../../pokemons/attacks01.csv")
+    csv_tabla_tipos = os.path.join(base_dir, "../../pokemons/tabla_tipos_gen1.csv")
     tabla_tipos = cargar_tabla_tipos(csv_tabla_tipos)
 
     jugador1 = {

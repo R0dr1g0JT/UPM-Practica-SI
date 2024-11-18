@@ -1,6 +1,6 @@
 import random
 import pandas as pd
-from src.pokemon import crear_pokemon_por_id
+from src.fight.pokemon import crear_pokemon_por_id
 
 def cargar_csv(csv_file):
     return pd.read_csv(csv_file, delimiter=';')

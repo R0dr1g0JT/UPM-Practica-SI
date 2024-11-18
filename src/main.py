@@ -1,3 +1,3 @@
-from src.menu import main_menu
+from src.menus.menu import main_menu
 
 main_menu()
