@@ -1,54 +1,119 @@
-import pygame, sys
+import pygame
+import sys
 from src.menus.button import Button
+from src.turn import cargar_csv, elegir_pokemon_aleatorio  # Importa las funciones necesarias
+import os
 
 pygame.init()
 SCREEN = pygame.display.set_mode((1280, 720))
 pygame.display.set_caption("Menu")
 BG = pygame.image.load("../assets/menu/Background.png")
 BG = pygame.transform.scale(BG, (SCREEN.get_width(), SCREEN.get_height()))
+base_dir = os.path.dirname(os.path.abspath(__file__))
+csv_path_pokemons = os.path.join(base_dir, "../pokemons/gen01only3.csv")
+
+# Cargar los Pokémon desde el CSV
+pokemons = cargar_csv(csv_path_pokemons)
+
+# Extraer las columnas necesarias
+pokemons_list = pokemons[['ID_p', 'Name']].values.tolist()  # Extract ID and Name as a list of tuples
+pokemons_list.append(['?', 'Random'])  # Añadir el Pokémon aleatorio a la lista
+
+# Variables de desplazamiento para ambas listas
+scroll_y_1 = 0
+scroll_y_2 = 0
+scroll_speed = 30  # Velocidad de desplazamiento
+scrollbar_width = 20  # Ancho de la barra de desplazamiento vertical
+scrollbar_height = 100  # Tamaño de la barra de desplazamiento vertical
+scroll_y_max_1 = len(pokemons_list) * 30  # Máximo desplazamiento para la lista 1
+scroll_y_max_2 = len(pokemons_list) * 30  # Máximo desplazamiento para la lista 2
 
 def get_font(size):  # Devuelve la fuente Press-Start-2P en el tamaño deseado
     return pygame.font.Font("../assets/menu/font.ttf", size)
 
+def draw_scrollbar(scroll_y, max_scroll_y, list_pos_x):
+    """Dibuja la barra de desplazamiento vertical al lado de cada lista."""
+    scrollbar_height = SCREEN.get_height() * (SCREEN.get_height() / max_scroll_y)  # Ajusta la altura de la barra
+    pygame.draw.rect(SCREEN, (169, 169, 169), (list_pos_x + 200, 0, scrollbar_width, SCREEN.get_height()))  # Fondo de la barra
+    scrollbar_position = (SCREEN.get_height() - scrollbar_height) * (scroll_y / max_scroll_y)
+    pygame.draw.rect(SCREEN, (0, 0, 0), (list_pos_x + 200, scrollbar_position, scrollbar_width, scrollbar_height))  # Barra de desplazamiento
+
+def move_scrollbars():
+    """Mueve las barras de desplazamiento según las entradas del mouse."""
+    global scroll_y_1, scroll_y_2
+
+    # Obtén las posiciones del mouse
+    mouse_x, mouse_y = pygame.mouse.get_pos()
+
+    # Movimiento de la barra vertical de la lista 1
+    if mouse_x >= SCREEN.get_width() - scrollbar_width - 200:
+        if pygame.mouse.get_pressed()[0]:  # Si se presiona el botón izquierdo del ratón
+            scroll_y_1 = max(0, min(mouse_y - scrollbar_height // 2, scroll_y_max_1 - SCREEN.get_height()))
+
+    # Movimiento de la barra vertical de la lista 2
+    if mouse_x >= SCREEN.get_width() - scrollbar_width:
+        if pygame.mouse.get_pressed()[0]:  # Si se presiona el botón izquierdo del ratón
+            scroll_y_2 = max(0, min(mouse_y - scrollbar_height // 2, scroll_y_max_2 - SCREEN.get_height()))
+
 def play():
+    global scroll_y_1, scroll_y_2  # Usamos las variables globales para controlar los desplazamientos
     while True:
         PLAY_MOUSE_POS = pygame.mouse.get_pos()
         SCREEN.fill("black")
-        PLAY_TEXT = get_font(45).render("This is the PLAY screen.", True, "White")
-        PLAY_RECT = PLAY_TEXT.get_rect(center=(640, 260))
-        SCREEN.blit(PLAY_TEXT, PLAY_RECT)
-        PLAY_BACK = Button(image=None, pos=(640, 460),
+
+        # Mostrar la lista de Pokémon en la parte izquierda (Lista 1) con scroll
+        pokemon_texts_1 = [
+            get_font(20).render(f"{pokemon[0]}: {pokemon[1]}", True, "White")
+            for pokemon in pokemons_list
+        ]
+        # Limitar el número de Pokémon visibles en la pantalla para la lista 1
+        visible_pokemons_1 = pokemon_texts_1[max(0, scroll_y_1 // 30):min((scroll_y_1 + SCREEN.get_height()) // 30, len(pokemon_texts_1))]
+        for i, text in enumerate(visible_pokemons_1):
+            SCREEN.blit(text, (20, 20 + i * 30))  # Ajustar la posición según la cantidad de Pokémon
+
+        # Mostrar la lista de Pokémon en la parte derecha (Lista 2) con scroll
+        pokemon_texts_2 = [
+            get_font(20).render(f"{pokemon[0]}: {pokemon[1]}", True, "White")
+            for pokemon in pokemons_list
+        ]
+        # Limitar el número de Pokémon visibles en la pantalla para la lista 2
+        visible_pokemons_2 = pokemon_texts_2[max(0, scroll_y_2 // 30):min((scroll_y_2 + SCREEN.get_height()) // 30, len(pokemon_texts_2))]
+        for i, text in enumerate(visible_pokemons_2):
+            SCREEN.blit(text, (SCREEN.get_width() // 2 + 20, 20 + i * 30))  # Ajustar la posición de la lista 2
+
+        # Dibujar las barras de desplazamiento
+        draw_scrollbar(scroll_y_1, scroll_y_max_1, list_pos_x=0)  # Barra de desplazamiento para la lista 1
+        draw_scrollbar(scroll_y_2, scroll_y_max_2, list_pos_x=SCREEN.get_width() // 2)  # Barra de desplazamiento para la lista 2
+
+        # Botón de retroceder
+        PLAY_BACK = Button(image=None, pos=(640, 660),
                            text_input="BACK", font=get_font(65), base_color="White", hovering_color="Green")
         PLAY_BACK.changeColor(PLAY_MOUSE_POS)
         PLAY_BACK.update(SCREEN)
+
+        # Control de eventos
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
+
+            # Movimiento con la rueda del ratón
             if event.type == pygame.MOUSEBUTTONDOWN:
-                if PLAY_BACK.checkForInput(PLAY_MOUSE_POS):
+                if event.button == 4:  # Rueda del ratón hacia arriba
+                    scroll_y_1 = max(0, scroll_y_1 - scroll_speed)
+                    scroll_y_2 = max(0, scroll_y_2 - scroll_speed)
+                if event.button == 5:  # Rueda del ratón hacia abajo
+                    scroll_y_1 = min(scroll_y_max_1 - SCREEN.get_height(), scroll_y_1 + scroll_speed)
+                    scroll_y_2 = min(scroll_y_max_2 - SCREEN.get_height(), scroll_y_2 + scroll_speed)
+
+                move_scrollbars()  # Movimiento cuando se hace clic en la barra
+
+                # Botón de retroceder
+                if PLAY_BACK.checkForInput(PLAY_MOUSE_POS):  # Si se hace clic en "BACK"
                     main_menu()
+
         pygame.display.update()
 
-def options():
-    while True:
-        OPTIONS_MOUSE_POS = pygame.mouse.get_pos()
-        SCREEN.fill("white")
-        OPTIONS_TEXT = get_font(45).render("This is the OPTIONS screen.", True, "Black")
-        OPTIONS_RECT = OPTIONS_TEXT.get_rect(center=(640, 260))
-        SCREEN.blit(OPTIONS_TEXT, OPTIONS_RECT)
-        OPTIONS_BACK = Button(image=None, pos=(640, 460),
-                              text_input="BACK", font=get_font(65), base_color="Black", hovering_color="Green")
-        OPTIONS_BACK.changeColor(OPTIONS_MOUSE_POS)
-        OPTIONS_BACK.update(SCREEN)
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                pygame.quit()
-                sys.exit()
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                if OPTIONS_BACK.checkForInput(OPTIONS_MOUSE_POS):
-                    main_menu()
-        pygame.display.update()
 
 def main_menu():
     while True:
@@ -76,5 +141,6 @@ def main_menu():
                     pygame.quit()
                     sys.exit()
         pygame.display.update()
+
 
 main_menu()
