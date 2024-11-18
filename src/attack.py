@@ -6,3 +6,4 @@ class Attack:
         self.power = power
         self.accuracy = accuracy
         self.pp = pp
+        self.max_pp = pp

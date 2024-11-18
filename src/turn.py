@@ -31,8 +31,13 @@ def elegir_pokemon_aleatorio(csv_file_p, csv_file_a):
     df_attack = cargar_csv(csv_file_a)
     id_poke_aleatorio = random.randint(1, 83)  # Los IDs van del 1 al 83
     pokemon_elegido = crear_pokemon_por_id(df_pokemon, df_attack, id_poke_aleatorio)
-    print(f"Se ha elegido al azar el Pokémon: {pokemon_elegido.nombre}")
     return pokemon_elegido
+
+def decidir_turno(jugador1, jugador2):
+    if jugador1["equipo"][0].speed >= jugador2["equipo"][0].speed:
+        return jugador1, jugador2
+    else:
+        return jugador2, jugador1
 
 def calcular_efectividad(tabla_tipos, ataque, defensor):
     tipo_ataque = ataque.typ.strip()  # Limpiar espacios
@@ -68,34 +73,48 @@ def calcular_dano(atacante, defensor, ataque, tabla_tipos):
     dano = 0.01 * B * E * V * (((0.2 * Lvl + 1) * A * P) / (25 * D) + 2)
     return int(dano)
 
+
 def turno(jugador, enemigo, tabla_tipos):
-    atacante = jugador['pokemon']
-    defensor = enemigo['pokemon']
+    atacante = jugador["equipo"][0]
+    defensor = enemigo["equipo"][0]
     print(f"\nTurno de {jugador['nombre']} ({atacante.nombre}):")
+
+    # Mostrar lista de ataques con PP restantes
     print("Elige un ataque:")
     for i, ataque in enumerate(atacante.attack_list, 1):
-        print(f"{i}. {ataque.name} ({ataque.typ} - {ataque.category}): Potencia {ataque.power}")
+        print(
+            f"{i}. {ataque.name} ({ataque.typ} - {ataque.category}): Potencia {ataque.power},"
+            f" PP: {ataque.pp}/{ataque.max_pp}")
 
+    # Elegir ataque
     while True:
-        eleccion = int(input("\nIngresa el número del ataque: "))
-        if 1 <= eleccion <= len(atacante.attack_list):
-            ataque_seleccionado = atacante.attack_list[eleccion - 1]
-            break
-        else:
-            print("Elección inválida. Intenta de nuevo.")
+        try:
+            eleccion = int(input("\nIngresa el número del ataque: "))
+            if 1 <= eleccion <= len(atacante.attack_list):
+                ataque_seleccionado = atacante.attack_list[eleccion - 1]
+                if ataque_seleccionado.pp > 0:
+                    break
+                else:
+                    print(f"¡{ataque_seleccionado.name} no tiene PP restantes! Elige otro ataque.")
+            else:
+                print("Elección inválida. Intenta de nuevo.")
+        except ValueError:
+            print("Por favor, ingresa un número válido.")
 
+    # Ejecutar ataque
     print(f"\n{jugador['nombre']} ({atacante.nombre}) usa {ataque_seleccionado.name}!")
     accuracy = ataque_seleccionado.accuracy
     if random.uniform(0, 100) > accuracy:
         print(f"¡{atacante.nombre} usó {ataque_seleccionado.name} pero falló!")
         return False
-    ataque_seleccionado.pp -= 1  # Reducir PP del ataque
+
+    # Reducir PP y calcular daño
+    ataque_seleccionado.pp -= 1
     dano = calcular_dano(atacante, defensor, ataque_seleccionado, tabla_tipos)
-    enemigo['vida'] -= dano
-    print(f"¡{atacante.nombre} usó {ataque_seleccionado.name} e infligió {dano} de daño!")
-    if enemigo['vida'] <= 0:
-        print(f"¡{enemigo['pokemon'].nombre} ha sido derrotado!")
+    enemigo["equipo"][0].hp_max -= dano
+
+    print(f"¡{atacante.nombre} infligió {dano} de daño a {defensor.nombre}!")
+    if enemigo["equipo"][0].hp_max <= 0:
+        print(f"¡{defensor.nombre} ha sido derrotado!")
         return True
-    else:
-        print(f"¡{enemigo['nombre']} le queda {enemigo['vida']} de vida!")
     return False
