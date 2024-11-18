@@ -1,158 +1,80 @@
-import pygame
-import random
-from src.menus.button import*  # Importa la clase Button
-#from src.menus.initial import*
-#from src.menus.pokemon_selection import*
+import pygame, sys
+from src.menus.button import Button
 
 pygame.init()
+SCREEN = pygame.display.set_mode((1280, 720))
+pygame.display.set_caption("Menu")
+BG = pygame.image.load("../assets/menu/Background.png")
+BG = pygame.transform.scale(BG, (SCREEN.get_width(), SCREEN.get_height()))
 
-# Configuración básica
-WIDTH, HEIGHT = 800, 600
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Menú de Selección de Pokémon")
+def get_font(size):  # Devuelve la fuente Press-Start-2P en el tamaño deseado
+    return pygame.font.Font("../assets/menu/font.ttf", size)
 
-# Colores
-WHITE = (255, 255, 255)
-BLACK = (0, 0, 0)
-GRAY = (200, 200, 200)
-RED = (255, 0, 0)
-BLUE = (0, 0, 255)
-
-# Fuente
-font = pygame.font.Font(None, 40)
-
-# Lista de Pokémon
-pokemons = [f"Pokémon {i + 1}" for i in range(83)] + ["?"]
-
-# Estados
-selected_pokemons = [[], []]  # Equipos de Jugador 1 y Jugador 2
-current_player = 0  # Índice del jugador seleccionando Pokémon (0 o 1)
-
-
-class MenuInicio:
-    def __init__(self):
-        # Botones de inicio y salida
-        self.fight_button = Button(
-            image=None,
-            pos=(400, 250),
-            text_input="Iniciar Combate",
-            font=font,
-            base_color=BLACK,
-            hovering_color=RED,
-        )
-
-        self.exit_button = Button(
-            image=None,
-            pos=(400, 350),
-            text_input="Salir",
-            font=font,
-            base_color=BLACK,
-            hovering_color=RED,
-        )
-
-    def dibujar(self, mouse_pos):
-        screen.fill(WHITE)
-        self.fight_button.changeColor(mouse_pos)
-        self.fight_button.update(screen)
-        self.exit_button.changeColor(mouse_pos)
-        self.exit_button.update(screen)
-
-    def manejar_eventos(self, event, mouse_pos, cambiar_escena):
-        if event.type == pygame.MOUSEBUTTONDOWN:
-            if self.fight_button.checkForInput(mouse_pos):
-                cambiar_escena("seleccion_pokemon")
-            elif self.exit_button.checkForInput(mouse_pos):
-                pygame.quit()
-                exit()
-
-
-class SeleccionPokemon:
-    def __init__(self):
-        # Inicializamos los botones y el estado de los jugadores
-        self.selected_pokemons = [[], []]
-        self.current_player = 0
-
-    def dibujar(self):
-        screen.fill(WHITE)
-
-        # Mostrar Pokémon seleccionados
-        for i, equipo in enumerate(self.selected_pokemons):
-            equipo_text = font.render(f"Equipo Jugador {i + 1}: {', '.join(equipo)}", True, RED if i == 0 else BLUE)
-            screen.blit(equipo_text, (50, 50 + i * 50))
-
-        # Rectángulos de selección
-        char_width, char_height = 100, 50
-        margin = 10
-        cols = WIDTH // (char_width + margin)
-
-        for i, pokemon in enumerate(pokemons):
-            x = (i % cols) * (char_width + margin) + margin
-            y = HEIGHT - 200 + (i // cols) * (char_height + margin)
-            char_rect = pygame.Rect(x, y, char_width, char_height)
-            pygame.draw.rect(screen, GRAY, char_rect)
-
-            pokemon_text = font.render(pokemon, True, BLACK)
-            screen.blit(pokemon_text, (x + 5, y + 5))
-
-    def manejar_eventos(self, event, mouse_pos, cambiar_escena):
-        if event.type == pygame.MOUSEBUTTONDOWN:
-            char_width, char_height = 100, 50
-            margin = 10
-            cols = WIDTH // (char_width + margin)
-            for i, pokemon in enumerate(pokemons):
-                x = (i % cols) * (char_width + margin) + margin
-                y = HEIGHT - 200 + (i // cols) * (char_height + margin)
-                char_rect = pygame.Rect(x, y, char_width, char_height)
-                if char_rect.collidepoint(mouse_pos):
-                    if len(self.selected_pokemons[self.current_player]) < 6:
-                        if pokemon == "?":
-                            self.selected_pokemons[self.current_player].append(random.choice(pokemons[:-1]))
-                        else:
-                            self.selected_pokemons[self.current_player].append(pokemon)
-
-                        # Cambiar al otro jugador cuando se seleccionen 6 Pokémon
-                        if len(self.selected_pokemons[self.current_player]) == 6:
-                            self.current_player = (self.current_player + 1) % 2
-
-        # Comprobar si ambos jugadores han seleccionado sus Pokémon
-        if all(len(equipo) == 6 for equipo in self.selected_pokemons):
-            print("Equipos finalizados:")
-            print(f"Jugador 1: {self.selected_pokemons[0]}")
-            print(f"Jugador 2: {self.selected_pokemons[1]}")
-            cambiar_escena("menu_inicio")
-
-
-def main():
-    clock = pygame.time.Clock()
-    running = True
-    current_scene = "menu_inicio"
-
-    # Crear instancias de los menús
-    menu_inicio = MenuInicio()
-    seleccion_pokemon = SeleccionPokemon()
-
-    while running:
-        mouse_pos = pygame.mouse.get_pos()
+def play():
+    while True:
+        PLAY_MOUSE_POS = pygame.mouse.get_pos()
+        SCREEN.fill("black")
+        PLAY_TEXT = get_font(45).render("This is the PLAY screen.", True, "White")
+        PLAY_RECT = PLAY_TEXT.get_rect(center=(640, 260))
+        SCREEN.blit(PLAY_TEXT, PLAY_RECT)
+        PLAY_BACK = Button(image=None, pos=(640, 460),
+                           text_input="BACK", font=get_font(65), base_color="White", hovering_color="Green")
+        PLAY_BACK.changeColor(PLAY_MOUSE_POS)
+        PLAY_BACK.update(SCREEN)
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
-                exit()
+                sys.exit()
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if PLAY_BACK.checkForInput(PLAY_MOUSE_POS):
+                    main_menu()
+        pygame.display.update()
 
-            if current_scene == "menu_inicio":
-                menu_inicio.manejar_eventos(event, mouse_pos, cambiar_escena)
-                menu_inicio.dibujar(mouse_pos)
-            elif current_scene == "seleccion_pokemon":
-                seleccion_pokemon.manejar_eventos(event, mouse_pos, cambiar_escena)
-                seleccion_pokemon.dibujar()
+def options():
+    while True:
+        OPTIONS_MOUSE_POS = pygame.mouse.get_pos()
+        SCREEN.fill("white")
+        OPTIONS_TEXT = get_font(45).render("This is the OPTIONS screen.", True, "Black")
+        OPTIONS_RECT = OPTIONS_TEXT.get_rect(center=(640, 260))
+        SCREEN.blit(OPTIONS_TEXT, OPTIONS_RECT)
+        OPTIONS_BACK = Button(image=None, pos=(640, 460),
+                              text_input="BACK", font=get_font(65), base_color="Black", hovering_color="Green")
+        OPTIONS_BACK.changeColor(OPTIONS_MOUSE_POS)
+        OPTIONS_BACK.update(SCREEN)
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if OPTIONS_BACK.checkForInput(OPTIONS_MOUSE_POS):
+                    main_menu()
+        pygame.display.update()
 
-        pygame.display.flip()
-        clock.tick(60)
+def main_menu():
+    while True:
+        # Dibujar el fondo redimensionado
+        SCREEN.blit(BG, (0, 0))
+        MENU_MOUSE_POS = pygame.mouse.get_pos()
+        MENU_TEXT = get_font(100).render("", True, "#b68f40")
+        MENU_RECT = MENU_TEXT.get_rect(center=(640, 100))
+        PLAY_BUTTON = Button(image=pygame.image.load("../assets/menu/Play Rect.png"), pos=(640, 250),
+                             text_input="JUGAR", font=get_font(65), base_color="#d7fcd4", hovering_color="White")
+        QUIT_BUTTON = Button(image=pygame.image.load("../assets/menu/Quit Rect.png"), pos=(640, 400),
+                             text_input="SALIR", font=get_font(65), base_color="#d7fcd4", hovering_color="White")
+        SCREEN.blit(MENU_TEXT, MENU_RECT)
+        for button in [PLAY_BUTTON, QUIT_BUTTON]:
+            button.changeColor(MENU_MOUSE_POS)
+            button.update(SCREEN)
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if PLAY_BUTTON.checkForInput(MENU_MOUSE_POS):
+                    play()
+                if QUIT_BUTTON.checkForInput(MENU_MOUSE_POS):
+                    pygame.quit()
+                    sys.exit()
+        pygame.display.update()
 
-
-def cambiar_escena(nueva_escena):
-    global current_scene
-    current_scene = nueva_escena
-
-
-if __name__ == "__main__":
-    main()
+main_menu()
