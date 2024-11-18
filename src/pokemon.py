@@ -1,16 +1,5 @@
-import random
 import pandas as pd
-
-
-class Attack:
-    def __init__(self, name, typ, category, power, accuracy, pp):
-        self.name = name
-        self.typ = typ
-        self.category = category
-        self.power = power
-        self.accuracy = accuracy
-        self.pp = pp
-
+from src.attack import Attack
 
 class Pokemon:
     def __init__(self, nombre, type1, type2, hp_max, attack, defense, sp_attack, sp_defense, speed):
