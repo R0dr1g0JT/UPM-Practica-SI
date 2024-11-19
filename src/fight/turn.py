@@ -1,6 +1,8 @@
 import random
 import pandas as pd
+
 from src.fight.pokemon import crear_pokemon_por_id
+
 
 def cargar_csv(csv_file):
     return pd.read_csv(csv_file, delimiter=';')
@@ -66,9 +68,9 @@ def calcular_dano(atacante, defensor, ataque, tabla_tipos):
         D = defensor.sp_defense
 
     if E == 2:
-        print("¡El ataque es muy efectivo!")
+        print("\033[1;30;42m"+"¡El ataque es muy efectivo!"+'\033[0;m')
     elif E == 0.5:
-        print("¡El ataque es poco eficaz!")
+        print("\033[1;30;41m"+"¡El ataque es poco eficaz!"+'\033[0;m')
 
     dano = 0.01 * B * E * V * (((0.2 * Lvl + 1) * A * P) / (25 * D) + 2)
     return int(dano)
@@ -112,9 +114,11 @@ def turno(jugador, enemigo, tabla_tipos):
     ataque_seleccionado.pp -= 1
     dano = calcular_dano(atacante, defensor, ataque_seleccionado, tabla_tipos)
     enemigo["equipo"][0].hp_max -= dano
-
     print(f"¡{atacante.nombre} infligió {dano} de daño a {defensor.nombre}!")
+    print("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n")
     if enemigo["equipo"][0].hp_max <= 0:
-        print(f"¡{defensor.nombre} ha sido derrotado!")
+        print("\033[1;30;41m"+f"¡{defensor.nombre} ha sido derrotado!"+ '\033[0;m')
         return True
+    else:
+        print("\33[1;33m" + f"La vida de {defensor.nombre} es {enemigo["equipo"][0].hp_max}" + '\033[0;m')
     return False

@@ -15,8 +15,8 @@ ID_a;Name;Type;Category;Power;Accuracy;PP
 14;Puno trueno;Electric;Physical;75;100;15
 15;Rayo;Electric;Special;90;100;15
 16;Trueno;Electric;Special;110;70;10
-17;Tinieblas;Ghost;Special;50;100;15
-18;Lenguetazo;Ghost;Physical;30;100;30
+17;Tinieblas;Psychic;Special;50;100;15
+18;Lenguetazo;Psychic;Physical;30;100;30
 19;Ascuas;Fire;Special;40;100;25
 20;Giro fuego;Fire;Special;35;85;15
 21;Lanzallamas;Fire;Special;90;100;15
