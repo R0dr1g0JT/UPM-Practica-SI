@@ -34,7 +34,7 @@ def play():
     scroll_y = 0  # Inicializamos el desplazamiento local
     equipo = []  # Lista para guardar los Pokémon seleccionados
     while True:
-        SCREEN.fill("black")
+        SCREEN.fill("Blue")
         pokemon_texts = []
         rect_positions = []  # Guardar las áreas clicables de los Pokémon visibles
         start_idx = max(0, scroll_y // 30)
