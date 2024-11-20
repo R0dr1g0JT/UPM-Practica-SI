@@ -74,20 +74,18 @@ def play():
         REMOVE_BUTTON.update(SCREEN)
 
         for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                pygame.quit()
-                sys.exit()
-            scroll_y = handle_scroll(event, scroll_y, scroll_y_max)
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if BACK_BUTTON.checkForInput(pygame.mouse.get_pos()):
                     return  # Volver al menú principal
                 if REMOVE_BUTTON.checkForInput(pygame.mouse.get_pos()):
                     if equipo:
-                        equipo.pop()
+                        equipo.pop()  # Eliminar el último Pokémon
                 for rect, pokemon in rect_positions:
                     if rect.collidepoint(event.pos) and len(equipo) < 6:
                         selected_name = pokemon[1] if pokemon[1] != "Random" else random.choice(
                             [p[1] for p in pokemons_list[:-1]])
+
                         equipo.append(selected_name)
+
 
         pygame.display.update()
