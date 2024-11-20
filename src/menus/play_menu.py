@@ -63,9 +63,9 @@ def play():
                 SCREEN.blit(image, (300 + idx * 110, 0))
 
         # Botones
-        BACK_BUTTON = Button(image=None, pos=(640, 660),
+        BACK_BUTTON = Button(image=None, pos=(640, 690),
                              text_input="BACK", font=get_font(25), base_color="White", hovering_color="Green")
-        REMOVE_BUTTON = Button(image=None, pos=(1150, 660),
+        REMOVE_BUTTON = Button(image=None, pos=(1150, 690),
                                text_input="REMOVE", font=get_font(25), base_color="White", hovering_color="Green")
 
         BACK_BUTTON.changeColor(pygame.mouse.get_pos())
