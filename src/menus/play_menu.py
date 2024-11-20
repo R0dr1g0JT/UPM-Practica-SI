@@ -1,0 +1,93 @@
+import pygame
+import sys
+import os
+import random
+from src.menus.button import Button
+from src.fight.turn import cargar_csv
+from src.menus.scrollbar import handle_scroll, draw_scrollbar
+
+pygame.init()
+
+SCREEN = pygame.display.set_mode((1280, 720))
+pygame.display.set_caption("Play Menu")
+
+# Rutas y carga de datos
+base_dir = os.path.dirname(os.path.abspath(__file__))
+bg_path = os.path.join(base_dir, "../../assets/menu/Background_play.png")
+if not os.path.exists(bg_path):
+    raise FileNotFoundError(f"No se encontró la imagen de fondo en la ruta: {bg_path}")
+BG = pygame.image.load(bg_path)
+BG = pygame.transform.scale(BG, (SCREEN.get_width(), SCREEN.get_height()))
+csv_path_pokemons = os.path.join(base_dir, "../../pokemons/gen01only3.csv")
+
+pokemons = cargar_csv(csv_path_pokemons)
+pokemons_list = pokemons[['ID_p', 'Name']].values.tolist()
+pokemons_list.append(['?', 'Random'])  # Añadir opción aleatoria
+scroll_y_max = max(0, len(pokemons_list) * 30 - SCREEN.get_height())  # Máximo desplazamiento
+
+def get_font(size):
+    font_path = os.path.join(base_dir, "../../assets/menu/font.ttf")
+    if not os.path.exists(font_path):
+        raise FileNotFoundError(f"No se encontró la fuente en la ruta: {font_path}")
+    return pygame.font.Font(font_path, size)
+
+def play():
+    scroll_y = 0
+    equipo = []  # Lista de Pokémon seleccionados
+
+    while True:
+        SCREEN.blit(BG, (0, 0))
+        pokemon_texts = []
+        rect_positions = []
+
+        # Mostrar Pokémon visibles según el desplazamiento
+        start_idx = max(0, scroll_y // 30)
+        end_idx = min((scroll_y + SCREEN.get_height()) // 30 + 1, len(pokemons_list))
+
+        for i, pokemon in enumerate(pokemons_list[start_idx:end_idx]):
+            rect = pygame.Rect(10, 20 + i * 30, 200, 30)
+            rect_positions.append((rect, pokemon))
+            color = "Green" if rect.collidepoint(pygame.mouse.get_pos()) else "White"
+            text = get_font(20).render(f"{pokemon[0]}: {pokemon[1]}", True, color)
+            SCREEN.blit(text, rect.topleft)
+
+        # Dibujar la barra de desplazamiento
+        draw_scrollbar(SCREEN, scroll_y, scroll_y_max, list_pos_x=1150)
+
+        # Mostrar equipo seleccionado
+        for idx, pokemon in enumerate(equipo):
+            image_path = os.path.join(base_dir, "../../assets/pokemons", f"{pokemon}.png")
+            if os.path.exists(image_path):
+                image = pygame.image.load(image_path)
+                image = pygame.transform.scale(image, (100, 100))
+                SCREEN.blit(image, (300 + idx * 110, 0))
+
+        # Botones
+        BACK_BUTTON = Button(image=None, pos=(640, 660),
+                             text_input="BACK", font=get_font(25), base_color="White", hovering_color="Green")
+        REMOVE_BUTTON = Button(image=None, pos=(1150, 660),
+                               text_input="REMOVE", font=get_font(25), base_color="White", hovering_color="Green")
+
+        BACK_BUTTON.changeColor(pygame.mouse.get_pos())
+        REMOVE_BUTTON.changeColor(pygame.mouse.get_pos())
+        BACK_BUTTON.update(SCREEN)
+        REMOVE_BUTTON.update(SCREEN)
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            scroll_y = handle_scroll(event, scroll_y, scroll_y_max)
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if BACK_BUTTON.checkForInput(pygame.mouse.get_pos()):
+                    return  # Volver al menú principal
+                if REMOVE_BUTTON.checkForInput(pygame.mouse.get_pos()):
+                    if equipo:
+                        equipo.pop()
+                for rect, pokemon in rect_positions:
+                    if rect.collidepoint(event.pos) and len(equipo) < 6:
+                        selected_name = pokemon[1] if pokemon[1] != "Random" else random.choice(
+                            [p[1] for p in pokemons_list[:-1]])
+                        equipo.append(selected_name)
+
+        pygame.display.update()
