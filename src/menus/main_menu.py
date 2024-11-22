@@ -35,7 +35,7 @@ def main_menu():
         # Cargar y reproducir música al entrar al menú
         if not pygame.mixer.music.get_busy():
             pygame.mixer.music.load(music_path)
-            pygame.mixer.music.set_volume(0.5)  # Ajusta el volumen (0.0 a 1.0)
+            pygame.mixer.music.set_volume(0.3)  # Ajusta el volumen (0.0 a 1.0)
             pygame.mixer.music.play(-1)  # Reproduce en bucle infinito
 
         SCREEN.blit(BG, (0, 0))
@@ -44,6 +44,8 @@ def main_menu():
         # Rutas para los botones
         play_button_path = os.path.join(base_dir, "../../assets/menu/Play Rect.png")
         quit_button_path = os.path.join(base_dir, "../../assets/menu/Quit Rect.png")
+
+        sound_select = pygame.mixer.Sound("assets/sound/sonido_de_pokemon.flac")
 
         # Verificar las rutas
         if not os.path.exists(play_button_path):
@@ -67,6 +69,7 @@ def main_menu():
                 sys.exit()
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if PLAY_BUTTON.checkForInput(MENU_MOUSE_POS):
+                    sound_select.play()
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
                     play()  # Llamar al menú de juego
                 if QUIT_BUTTON.checkForInput(MENU_MOUSE_POS):
