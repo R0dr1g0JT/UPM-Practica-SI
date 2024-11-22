@@ -104,6 +104,7 @@ def turno(jugador, enemigo, tabla_tipos):
             print("Por favor, ingresa un número válido.")
 
     # Ejecutar ataque
+    print("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n")
     print(f"\n{jugador['nombre']} ({atacante.nombre}) usa {ataque_seleccionado.name}!")
     accuracy = ataque_seleccionado.accuracy
     if random.uniform(0, 100) > accuracy:
@@ -115,7 +116,6 @@ def turno(jugador, enemigo, tabla_tipos):
     dano = calcular_dano(atacante, defensor, ataque_seleccionado, tabla_tipos)
     enemigo["equipo"][0].hp_max -= dano
     print(f"¡{atacante.nombre} infligió {dano} de daño a {defensor.nombre}!")
-    print("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n")
     if enemigo["equipo"][0].hp_max <= 0:
         print("\033[1;30;41m"+f"¡{defensor.nombre} ha sido derrotado!"+ '\033[0;m')
         return True
