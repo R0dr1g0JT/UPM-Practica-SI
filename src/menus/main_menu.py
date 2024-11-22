@@ -24,6 +24,8 @@ def get_font(size):
 
 def main_menu():
     while True:
+        pygame.mixer.music.load("../../assets/sound/opening.flac")  # Sonido
+        pygame.mixer.music.play(-1)
         SCREEN.blit(BG, (0, 0))
         MENU_MOUSE_POS = pygame.mouse.get_pos()
 
