@@ -2,9 +2,10 @@ import pygame
 import sys
 import os
 import random
+from src.menus.scrollbar import handle_scroll, draw_scrollbar
+from src.menus.combat_menu import combat
 from src.menus.button import Button
 from src.fight.turn import cargar_csv
-from src.menus.scrollbar import handle_scroll, draw_scrollbar
 from src.fight.pokemon import*
 
 pygame.init()
@@ -135,7 +136,7 @@ def play():
                         seleccionados.remove(eliminado.nombre)  # Quitar de la lista de seleccionados
                 if COMBAT_BUTTON and COMBAT_BUTTON.checkForInput(pygame.mouse.get_pos()):
                     sound_select.play()
-                    print("¡Iniciando combate!")  # Aquí puedes iniciar la lógica de combate
+                    combat(equipo)
 
                 # Mover este bloque dentro del bucle de eventos
                 for rect, pokemon in rect_positions:

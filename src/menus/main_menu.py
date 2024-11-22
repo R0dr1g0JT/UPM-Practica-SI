@@ -5,6 +5,7 @@ from src.menus.button import Button
 from src.menus.play_menu import play
 
 pygame.init()
+
 SCREEN = pygame.display.set_mode((1280, 720))
 pygame.display.set_caption("Main Menu")
 

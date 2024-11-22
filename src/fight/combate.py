@@ -9,7 +9,7 @@ def juego():
     tabla_tipos = cargar_tabla_tipos(csv_tabla_tipos)
 
     jugador1 = {
-        "nombre": input("Jugador 1, ingresa tu nombre: "),
+        "nombre": "Héroe",
         "equipo": [elegir_pokemon_aleatorio(csv_path_pokemons, csv_path_attacks) for _ in range(6)],
     }
     jugador2 = {
