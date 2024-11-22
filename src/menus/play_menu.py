@@ -44,6 +44,7 @@ def get_font(size):
 def play():
     scroll_y = 0
     equipo = []  # Lista de Pokémon seleccionados
+    seleccionados = set()  # Set para guardar los nombres de Pokémon seleccionados
 
     if not pygame.mixer.music.get_busy():
         pygame.mixer.music.load(music_path_back)
@@ -62,9 +63,13 @@ def play():
             rect = pygame.Rect(20, 20 + i * 30, 200, 30)
             rect_positions.append((rect, pokemon))
 
-            if rect.collidepoint(pygame.mouse.get_pos()):
+            # Si el Pokémon ya está seleccionado, renderizar su nombre en rojo
+            if pokemon[1] in seleccionados:
+                color = "Red"
+            elif rect.collidepoint(pygame.mouse.get_pos()):
                 color = "Green"
-            else: color = "White"
+            else:
+                color = "White"
 
             text = get_font(20).render(f"{pokemon[0]}: {pokemon[1]}", True, color)
             SCREEN.blit(text, rect.topleft)
@@ -98,6 +103,13 @@ def play():
                              text_input="BACK", font=get_font(25), base_color="White", hovering_color="Green")
         REMOVE_BUTTON = Button(image=None, pos=(1150, 690),
                                text_input="REMOVE", font=get_font(25), base_color="White", hovering_color="Green")
+        COMBAT_BUTTON = None
+
+        if len(equipo) == 6:  # Mostrar el botón "COMBATIR" si el equipo tiene 6 Pokémon
+            COMBAT_BUTTON = Button(image=None, pos=(1150, 25),
+                                    text_input="COMBATIR", font=get_font(25), base_color="White", hovering_color="Green")
+            COMBAT_BUTTON.changeColor(pygame.mouse.get_pos())
+            COMBAT_BUTTON.update(SCREEN)
 
         BACK_BUTTON.changeColor(pygame.mouse.get_pos())
         REMOVE_BUTTON.changeColor(pygame.mouse.get_pos())
@@ -119,11 +131,15 @@ def play():
                 if REMOVE_BUTTON.checkForInput(pygame.mouse.get_pos()):
                     if equipo:
                         sound_select.play()
-                        equipo.pop()
+                        eliminado = equipo.pop()  # Eliminar del equipo
+                        seleccionados.remove(eliminado.nombre)  # Quitar de la lista de seleccionados
+                if COMBAT_BUTTON and COMBAT_BUTTON.checkForInput(pygame.mouse.get_pos()):
+                    sound_select.play()
+                    print("¡Iniciando combate!")  # Aquí puedes iniciar la lógica de combate
 
                 # Mover este bloque dentro del bucle de eventos
                 for rect, pokemon in rect_positions:
-                    if rect.collidepoint(event.pos) and len(equipo) < 6:
+                    if rect.collidepoint(event.pos) and len(equipo) < 6 and pokemon[1] not in seleccionados:
                         selected_name = pokemon[1] if pokemon[1] != "Random" else random.choice(
                             [p[1] for p in pokemons_list[:-1]])
                         sound_select.play()
@@ -131,5 +147,6 @@ def play():
                         selected_id = int(pokemons[pokemons['Name'] == selected_name]['ID_p'].iloc[0])
                         new_pokemon = crear_pokemon_por_id(pokemons, ataques, selected_id)
                         equipo.append(new_pokemon)  # Agregar el objeto Pokemon al equipo
+                        seleccionados.add(new_pokemon.nombre)  # Añadir a la lista de seleccionados
 
         pygame.display.update()
