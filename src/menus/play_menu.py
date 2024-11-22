@@ -28,6 +28,11 @@ pokemons_list = pokemons[['ID_p', 'Name']].values.tolist()
 pokemons_list.append(['?', 'Random'])  # Añadir opción aleatoria
 scroll_y_max = max(0, len(pokemons_list) * 30 - SCREEN.get_height())  # Máximo desplazamiento
 
+# Configuración de música
+music_path_back = os.path.join("assets/sound/title_screen.flac")
+if not os.path.exists(music_path_back):
+    raise FileNotFoundError(f"No se encontró el archivo de música en la ruta: {music_path_back}")
+
 def get_font(size):
     font_path = os.path.join(base_dir, "../../assets/menu/font.ttf")
     if not os.path.exists(font_path):
@@ -37,6 +42,11 @@ def get_font(size):
 def play():
     scroll_y = 0
     equipo = []  # Lista de Pokémon seleccionados
+
+    if not pygame.mixer.music.get_busy():
+        pygame.mixer.music.load(music_path_back)
+        pygame.mixer.music.set_volume(0.9)  # Ajusta el volumen (0.0 a 1.0)
+        pygame.mixer.music.play(-1)  # Reproduce en bucle infinito
 
     while True:
         SCREEN.blit(BG, (0, 0))
@@ -97,6 +107,7 @@ def play():
 
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if BACK_BUTTON.checkForInput(pygame.mouse.get_pos()):
+                    pygame.mixer.music.stop()  # Detén la música al ir a play_menu
                     return  # Volver al menú principal
                 if REMOVE_BUTTON.checkForInput(pygame.mouse.get_pos()):
                     if equipo:
@@ -109,7 +120,7 @@ def play():
                             [p[1] for p in pokemons_list[:-1]])
 
                         # Buscar los datos completos del Pokémon en el DataFrame y crear el objeto Pokémon
-                        selected_id = int(pokemons[pokemons['Name'] == selected_name]['ID_p'])
+                        selected_id = int(pokemons[pokemons['Name'] == selected_name]['ID_p'].iloc[0])
                         new_pokemon = crear_pokemon_por_id(pokemons, ataques, selected_id)
                         equipo.append(new_pokemon)  # Agregar el objeto Pokemon al equipo
 

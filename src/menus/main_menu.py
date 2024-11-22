@@ -8,6 +8,13 @@ pygame.init()
 SCREEN = pygame.display.set_mode((1280, 720))
 pygame.display.set_caption("Main Menu")
 
+# Configuración de música
+music_path = os.path.join("assets/sound/opening.flac")
+if not os.path.exists(music_path):
+    raise FileNotFoundError(f"No se encontró el archivo de música en la ruta: {music_path}")
+
+pygame.mixer.init()
+
 # Cargar fondo del menú principal
 base_dir = os.path.dirname(os.path.abspath(__file__))
 bg_path = os.path.join(base_dir, "../../assets/menu/Background_inicio.png")
@@ -22,10 +29,15 @@ def get_font(size):
         raise FileNotFoundError(f"No se encontró la fuente en la ruta: {font_path}")
     return pygame.font.Font(font_path, size)
 
+
 def main_menu():
     while True:
-        pygame.mixer.music.load("../../assets/sound/opening.flac")  # Sonido
-        pygame.mixer.music.play(-1)
+        # Cargar y reproducir música al entrar al menú
+        if not pygame.mixer.music.get_busy():
+            pygame.mixer.music.load(music_path)
+            pygame.mixer.music.set_volume(0.5)  # Ajusta el volumen (0.0 a 1.0)
+            pygame.mixer.music.play(-1)  # Reproduce en bucle infinito
+
         SCREEN.blit(BG, (0, 0))
         MENU_MOUSE_POS = pygame.mouse.get_pos()
 
@@ -55,6 +67,7 @@ def main_menu():
                 sys.exit()
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if PLAY_BUTTON.checkForInput(MENU_MOUSE_POS):
+                    pygame.mixer.music.stop()  # Detén la música al ir a play_menu
                     play()  # Llamar al menú de juego
                 if QUIT_BUTTON.checkForInput(MENU_MOUSE_POS):
                     pygame.quit()
