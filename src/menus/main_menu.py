@@ -1,7 +1,7 @@
 import pygame
 import sys
 import os
-from src.menus.button import Button
+from src.menus.button import Button, get_font
 from src.menus.play_menu import play
 
 pygame.init()
@@ -10,11 +10,11 @@ SCREEN = pygame.display.set_mode((1280, 720))
 pygame.display.set_caption("Main Menu")
 
 # Configuración de música
+pygame.mixer.init()
 music_path = os.path.join("assets/sound/opening.flac")
 if not os.path.exists(music_path):
     raise FileNotFoundError(f"No se encontró el archivo de música en la ruta: {music_path}")
-
-pygame.mixer.init()
+sound_select = pygame.mixer.Sound("assets/sound/sonido_de_pokemon.flac")
 
 # Cargar fondo del menú principal
 base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -23,13 +23,6 @@ if not os.path.exists(bg_path):
     raise FileNotFoundError(f"No se encontró la imagen de fondo en la ruta: {bg_path}")
 BG = pygame.image.load(bg_path)
 BG = pygame.transform.scale(BG, (SCREEN.get_width(), SCREEN.get_height()))
-
-def get_font(size):
-    font_path = os.path.join(base_dir, "../../assets/menu/font.ttf")
-    if not os.path.exists(font_path):
-        raise FileNotFoundError(f"No se encontró la fuente en la ruta: {font_path}")
-    return pygame.font.Font(font_path, size)
-
 
 def main_menu():
     while True:
@@ -45,8 +38,6 @@ def main_menu():
         # Rutas para los botones
         play_button_path = os.path.join(base_dir, "../../assets/menu/Play Rect.png")
         quit_button_path = os.path.join(base_dir, "../../assets/menu/Quit Rect.png")
-
-        sound_select = pygame.mixer.Sound("assets/sound/sonido_de_pokemon.flac")
 
         # Verificar las rutas
         if not os.path.exists(play_button_path):

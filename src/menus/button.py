@@ -1,3 +1,7 @@
+import os
+import pygame
+
+base_dir = os.path.dirname(os.path.abspath(__file__))
 class Button():
 	def __init__(self, image, pos, text_input, font, base_color, hovering_color):
 		self.image = image
@@ -27,3 +31,9 @@ class Button():
 			self.text = self.font.render(self.text_input, True, self.hovering_color)
 		else:
 			self.text = self.font.render(self.text_input, True, self.base_color)
+
+def get_font(size):
+    font_path = os.path.join(base_dir, "../../assets/menu/font.ttf")
+    if not os.path.exists(font_path):
+        raise FileNotFoundError(f"No se encontró la fuente en la ruta: {font_path}")
+    return pygame.font.Font(font_path, size)

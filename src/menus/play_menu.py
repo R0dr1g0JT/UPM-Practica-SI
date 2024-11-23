@@ -3,23 +3,36 @@ import sys
 import os
 import random
 from src.menus.scrollbar import handle_scroll, draw_scrollbar
-from src.menus.combat_menu import combat
-from src.menus.button import Button
+from src.menus.combat_menu import *
+from src.menus.button import Button, get_font
 from src.fight.turn import cargar_csv
-from src.fight.pokemon import*
+from src.fight.pokemon import *
 
 pygame.init()
 
 SCREEN = pygame.display.set_mode((1280, 720))
 pygame.display.set_caption("Play Menu")
 
-# Rutas y carga de datos
+# Configuración de música
+music_path_back = os.path.join("assets/sound/title_screen.flac")
+if not os.path.exists(music_path_back):
+    raise FileNotFoundError(f"No se encontró el archivo de música en la ruta: {music_path_back}")
+sound_select = pygame.mixer.Sound("assets/sound/sonido_de_pokemon.flac")
+
+# Cargar fondo del menú principal
 base_dir = os.path.dirname(os.path.abspath(__file__))
 bg_path = os.path.join(base_dir, "../../assets/menu/Background_play.png")
 if not os.path.exists(bg_path):
     raise FileNotFoundError(f"No se encontró la imagen de fondo en la ruta: {bg_path}")
 BG = pygame.image.load(bg_path)
 BG = pygame.transform.scale(BG, (SCREEN.get_width(), SCREEN.get_height()))
+
+
+
+
+
+
+# Rutas y carga de datos
 csv_path_pokemons = os.path.join(base_dir, "../../pokemons/gen01only3.csv")
 csv_path_ataques = os.path.join(base_dir, "../../pokemons/attacks01.csv")
 
@@ -29,30 +42,19 @@ pokemons_list = pokemons[['ID_p', 'Name']].values.tolist()
 pokemons_list.append(['?', 'Random'])  # Añadir opción aleatoria
 scroll_y_max = max(0, len(pokemons_list) * 30 - SCREEN.get_height())  # Máximo desplazamiento
 
-sound_select = pygame.mixer.Sound("assets/sound/sonido_de_pokemon.flac")
 
-# Configuración de música
-music_path_back = os.path.join("assets/sound/title_screen.flac")
-if not os.path.exists(music_path_back):
-    raise FileNotFoundError(f"No se encontró el archivo de música en la ruta: {music_path_back}")
-
-def get_font(size):
-    font_path = os.path.join(base_dir, "../../assets/menu/font.ttf")
-    if not os.path.exists(font_path):
-        raise FileNotFoundError(f"No se encontró la fuente en la ruta: {font_path}")
-    return pygame.font.Font(font_path, size)
 
 def play():
     scroll_y = 0
     equipo = []  # Lista de Pokémon seleccionados
     seleccionados = set()  # Set para guardar los nombres de Pokémon seleccionados
-
-    if not pygame.mixer.music.get_busy():
-        pygame.mixer.music.load(music_path_back)
-        pygame.mixer.music.set_volume(0.4)  # Ajusta el volumen (0.0 a 1.0)
-        pygame.mixer.music.play(-1)  # Reproduce en bucle infinito
-
     while True:
+        # Cargar y reproducir música al entrar al menú
+        if not pygame.mixer.music.get_busy():
+            pygame.mixer.music.load(music_path_back)
+            pygame.mixer.music.set_volume(0.1)  # Ajusta el volumen (0.0 a 1.0)
+            pygame.mixer.music.play(-1)  # Reproduce en bucle infinito
+
         SCREEN.blit(BG, (0, 0))
         rect_positions = []
 
@@ -136,7 +138,8 @@ def play():
                         seleccionados.remove(eliminado.nombre)  # Quitar de la lista de seleccionados
                 if COMBAT_BUTTON and COMBAT_BUTTON.checkForInput(pygame.mouse.get_pos()):
                     sound_select.play()
-                    combat(equipo)
+                    pygame.mixer.music.stop()
+                    combat_menu(equipo)
 
                 # Mover este bloque dentro del bucle de eventos
                 for rect, pokemon in rect_positions:
@@ -149,5 +152,12 @@ def play():
                         new_pokemon = crear_pokemon_por_id(pokemons, ataques, selected_id)
                         equipo.append(new_pokemon)  # Agregar el objeto Pokemon al equipo
                         seleccionados.add(new_pokemon.nombre)  # Añadir a la lista de seleccionados
+
+                        # Reproducir el sonido del Pokémon
+                        sound_pokemon_path = os.path.join(base_dir, "../../assets/sound/pokemon", f"{new_pokemon.nombre}.wav")
+                        if os.path.exists(sound_pokemon_path):
+                            sound_pokemon = pygame.mixer.Sound(sound_pokemon_path)
+                            sound_pokemon.set_volume(0.4)
+                            sound_pokemon.play()
 
         pygame.display.update()
