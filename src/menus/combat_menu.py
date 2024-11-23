@@ -27,9 +27,9 @@ BG = pygame.transform.scale(BG, (SCREEN.get_width(), SCREEN.get_height()))
 
 
 
-csv_path_pokemons = os.path.join(base_dir, "../../pokemons/gen01only3.csv")
-csv_path_ataques = os.path.join(base_dir, "../../pokemons/attacks01.csv")
-csv_tabla_tipos = os.path.join(base_dir, "../../pokemons/tabla_tipos_gen1.csv")
+csv_path_pokemons = os.path.join(base_dir, "../../dataheets/gen01only3.csv")
+csv_path_ataques = os.path.join(base_dir, "../../dataheets/attacks01.csv")
+csv_tabla_tipos = os.path.join(base_dir, "../../dataheets/tabla_tipos_gen1.csv")
 
 tabla_tipos = cargar_tabla_tipos(csv_tabla_tipos)
 

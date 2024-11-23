@@ -33,8 +33,8 @@ BG = pygame.transform.scale(BG, (SCREEN.get_width(), SCREEN.get_height()))
 
 
 # Rutas y carga de datos
-csv_path_pokemons = os.path.join(base_dir, "../../pokemons/gen01only3.csv")
-csv_path_ataques = os.path.join(base_dir, "../../pokemons/attacks01.csv")
+csv_path_pokemons = os.path.join(base_dir, "../../dataheets/gen01only3.csv")
+csv_path_ataques = os.path.join(base_dir, "../../dataheets/attacks01.csv")
 
 ataques = cargar_csv(csv_path_ataques)
 pokemons = cargar_csv(csv_path_pokemons)
