@@ -46,7 +46,7 @@ def combat_menu(equipo):
         # Mostrar la imagen del Pokémon
         for idx, pokemon in enumerate(equipo):
             # Mostrar la imagen del Pokémon
-            image_path = os.path.join(base_dir, "../../assets/pokemons", f"{pokemon.nombre}.png")
+            image_path = os.path.join(base_dir, "../../assets/pokemons", f"{pokemon.nombre}_back.png")
             if os.path.exists(image_path):
                 image = pygame.image.load(image_path)
                 image = pygame.transform.scale(image, (90, 90))
