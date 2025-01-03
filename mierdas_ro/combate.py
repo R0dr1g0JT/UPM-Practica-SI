@@ -1,4 +1,5 @@
 import random
+from colorama import Fore, Style
 
 
 def calcular_efectividad(tipo_ataque, tipo_defensor1, tipo_defensor2, matriz_efectividad):
@@ -36,11 +37,14 @@ def turno(atacante, defensor, matriz_efectividad):
             dano = calcular_dano(ataque, atacante, defensor, matriz_efectividad)
             defensor['HP'] -= dano
             efectividad = calcular_efectividad(ataque['Tipo'], defensor['Tipo1'], defensor['Tipo2'], matriz_efectividad)
-            msg = f"{atacante['Nombre']} usó {ataque['Nombre']} y causó {dano} de daño."
+
+            # Cambiar color según efectividad
             if efectividad > 1:
-                msg += " ¡Es muy eficaz!"
+                msg = f"{Fore.GREEN}{atacante['Nombre']} usó {ataque['Nombre']} y causó {dano} de daño. ¡Es muy eficaz!{Style.RESET_ALL}"
             elif efectividad < 1:
-                msg += " No es muy eficaz..."
+                msg = f"{Fore.RED}{atacante['Nombre']} usó {ataque['Nombre']} y causó {dano} de daño. No es muy eficaz...{Style.RESET_ALL}"
+            else:
+                msg = f"{atacante['Nombre']} usó {ataque['Nombre']} y causó {dano} de daño."
             msg += f" (HP restante {defensor['Nombre']}: {max(defensor['HP'], 0)})"
             return msg
         else:
