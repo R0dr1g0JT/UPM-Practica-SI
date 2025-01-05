@@ -3,10 +3,8 @@ from colorama import Fore, Style
 
 
 def calcular_efectividad(tipo_ataque, tipo_defensor1, tipo_defensor2, matriz_efectividad):
-    efectividad1 = matriz_efectividad.at[
-        tipo_ataque, tipo_defensor1] if tipo_ataque in matriz_efectividad.index and tipo_defensor1 in matriz_efectividad.columns else 1.0
-    efectividad2 = matriz_efectividad.at[
-        tipo_ataque, tipo_defensor2] if tipo_ataque in matriz_efectividad.index and tipo_defensor2 in matriz_efectividad.columns else 1.0
+    efectividad1 = matriz_efectividad.at[tipo_ataque, tipo_defensor1] if tipo_ataque in matriz_efectividad.index and tipo_defensor1 in matriz_efectividad.columns else 1.0
+    efectividad2 = matriz_efectividad.at[tipo_ataque, tipo_defensor2] if tipo_ataque in matriz_efectividad.index and tipo_defensor2 in matriz_efectividad.columns else 1.0
     return efectividad1 * efectividad2
 
 
@@ -54,10 +52,8 @@ def turno(atacante, defensor, matriz_efectividad):
 
 def batalla(pokemon1, pokemon2, matriz_efectividad):
     print(f"--- Estadísticas iniciales ---")
-    print(
-        f"{pokemon1['Nombre']} - HP: {pokemon1['HP']} | Ataque: {pokemon1['Ataque']} | Defensa: {pokemon1['Defensa']}")
-    print(
-        f"{pokemon2['Nombre']} - HP: {pokemon2['HP']} | Ataque: {pokemon2['Ataque']} | Defensa: {pokemon2['Defensa']}\n")
+    print(f"{pokemon1['Nombre']} - HP: {pokemon1['HP']} | Ataque: {pokemon1['Ataque']} | Defensa: {pokemon1['Defensa']}")
+    print(f"{pokemon2['Nombre']} - HP: {pokemon2['HP']} | Ataque: {pokemon2['Ataque']} | Defensa: {pokemon2['Defensa']}\n")
 
     while pokemon1['HP'] > 0 and pokemon2['HP'] > 0:
         if pokemon1['Velocidad'] >= pokemon2['Velocidad']:
