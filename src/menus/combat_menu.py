@@ -29,9 +29,10 @@ BG_ALTERNATE = pygame.image.load(bg_at_path)
 BG_ALTERNATE = pygame.transform.scale(BG_ALTERNATE, (SCREEN.get_width(), SCREEN.get_height()))
 
 
-def show_attack_options(pok):
+def show_attack_options(pok,equipo):
     while True:
         SCREEN.blit(BG_ALTERNATE, (0, 0))
+        show_currently(equipo)
 
         # Botones con ataques
         BUTTON_ATK1 = Button(image=None, pos=(475, 575), text_input=f"{pok.attack_list[0].name}", font=get_font(20),
@@ -128,6 +129,6 @@ def combat_menu(equipo, seleccionados):
                     return
                 if ATACAR_BUTTON.checkForInput(pygame.mouse.get_pos()):
                     sound_select.play()
-                    show_attack_options(equipo[0])
+                    show_attack_options(equipo[0], equipo)
 
         pygame.display.update()
