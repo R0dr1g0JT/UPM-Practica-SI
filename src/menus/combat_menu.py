@@ -52,7 +52,17 @@ def show_attack_options():
 
         pygame.display.update()
 
-def combat_menu(equipo):
+
+def show_currently(equipo):
+    image_path = os.path.join(base_dir, "../../assets/pokemons", f"{equipo[0].nombre}_back.bmp")
+    if os.path.exists(image_path):
+        image = pygame.image.load(image_path).convert_alpha()
+        image = pygame.transform.scale(image, (512, 256))
+        image_x = 100
+        image_y = 275
+        SCREEN.blit(image, (image_x, image_y))
+
+def combat_menu(equipo, seleccionados):
     while True:
         if not pygame.mixer.music.get_busy():
             pygame.mixer.music.load(music_path_back)
@@ -61,21 +71,14 @@ def combat_menu(equipo):
 
         SCREEN.blit(BG, (0, 0))
 
-        # Mostrar los Pokémon del equipo
-        for idx, pokemon in enumerate(equipo):
-            image_path = os.path.join(base_dir, "../../assets/pokemons", f"{pokemon.nombre}_back.png")
-            if os.path.exists(image_path):
-                image = pygame.image.load(image_path)
-                image = pygame.transform.scale(image, (90, 90))
-                image_x = 350
-                image_y = 60 + idx * 100
-                SCREEN.blit(image, (image_x, image_y))
+        # Mostrar el Pokémon que esté en combate
+        show_currently(equipo)
 
         # Botones "RENDIRSE" y "ATACAR"
-        RETIRARSE_BUTTON = Button(image=None, pos=(1000, 650), text_input="RENDIRSE", font=get_font(25), base_color="Black", hovering_color="Green")
+        RENDIRSE_BUTTON = Button(image=None, pos=(1000, 650), text_input="RENDIRSE", font=get_font(25), base_color="Black", hovering_color="Green")
         ATACAR_BUTTON = Button(image=None, pos=(1050, 575), text_input="ATACAR", font=get_font(25), base_color="Black", hovering_color="Green")
 
-        for button in [RETIRARSE_BUTTON, ATACAR_BUTTON]:
+        for button in [RENDIRSE_BUTTON, ATACAR_BUTTON]:
             button.changeColor(pygame.mouse.get_pos())
             button.update(SCREEN)
 
@@ -84,7 +87,9 @@ def combat_menu(equipo):
                 pygame.quit()
                 sys.exit()
             if event.type == pygame.MOUSEBUTTONDOWN:
-                if RETIRARSE_BUTTON.checkForInput(pygame.mouse.get_pos()):
+                if RENDIRSE_BUTTON.checkForInput(pygame.mouse.get_pos()):
+                    equipo.clear()
+                    seleccionados.clear()
                     sound_select.play()
                     pygame.mixer.music.stop()
                     return
