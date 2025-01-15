@@ -28,38 +28,71 @@ BG = pygame.transform.scale(BG, (SCREEN.get_width(), SCREEN.get_height()))
 BG_ALTERNATE = pygame.image.load(bg_at_path)
 BG_ALTERNATE = pygame.transform.scale(BG_ALTERNATE, (SCREEN.get_width(), SCREEN.get_height()))
 
-def show_attack_options():
+
+def show_attack_options(pok):
     while True:
         SCREEN.blit(BG_ALTERNATE, (0, 0))
 
-        # Botones AAA, BBB, CCC, DDD
-        BUTTON_AAA = Button(image=None, pos=(475, 575), text_input="AAA", font=get_font(25), base_color="Black", hovering_color="Purple")
-        BUTTON_BBB = Button(image=None, pos=(100, 575), text_input="BBB", font=get_font(25), base_color="Black", hovering_color="Purple")
-        BUTTON_CCC = Button(image=None, pos=(475, 650), text_input="CCC", font=get_font(25), base_color="Black", hovering_color="Purple")
-        BUTTON_DDD = Button(image=None, pos=(100, 650), text_input="DDD", font=get_font(25), base_color="Black", hovering_color="Purple")
+        # Botones con ataques
+        BUTTON_ATK1 = Button(image=None, pos=(475, 575), text_input=f"{pok.attack_list[0].name}", font=get_font(20),
+                             base_color="Black", hovering_color="Purple")
+        BUTTON_ATK2 = Button(image=None, pos=(160, 575), text_input=f"{pok.attack_list[1].name}", font=get_font(20),
+                             base_color="Black", hovering_color="Purple")
+        BUTTON_ATK3 = Button(image=None, pos=(475, 650), text_input=f"{pok.attack_list[2].name}", font=get_font(20),
+                             base_color="Black", hovering_color="Purple")
+        BUTTON_ATK4 = Button(image=None, pos=(160, 650), text_input=f"{pok.attack_list[3].name}", font=get_font(20),
+                             base_color="Black", hovering_color="Purple")
 
-        for button in [BUTTON_AAA, BUTTON_BBB, BUTTON_CCC, BUTTON_DDD]:
+        buttons = [BUTTON_ATK1, BUTTON_ATK2, BUTTON_ATK3, BUTTON_ATK4]
+
+        # Dibujar botones
+        for button in buttons:
             button.changeColor(pygame.mouse.get_pos())
             button.update(SCREEN)
 
+        # Mostrar texto de PP al pasar el mouse sobre un botón
+        font = get_font(20)  # Obtener fuente
+        mouse_pos = pygame.mouse.get_pos()
+        text1 = font.render("", True, "Black")
+        text2 = font.render("", True, "Black")
+
+        if BUTTON_ATK1.checkForInput(mouse_pos):
+            text1 = font.render(f"PP: {pok.attack_list[0].pp}", True, "Black")
+            text2 = font.render(f"Tipo: {pok.attack_list[0].typ}", True, "Black")
+        elif BUTTON_ATK2.checkForInput(mouse_pos):
+            text1 = font.render(f"PP: {pok.attack_list[1].pp}", True, "Black")
+            text2 = font.render(f"Tipo: {pok.attack_list[1].typ}", True, "Black")
+        elif BUTTON_ATK3.checkForInput(mouse_pos):
+            text1 = font.render(f"PP: {pok.attack_list[2].pp}", True, "Black")
+            text2 = font.render(f"Tipo: {pok.attack_list[2].typ}", True, "Black")
+        elif BUTTON_ATK4.checkForInput(mouse_pos):
+            text1 = font.render(f"PP: {pok.attack_list[3].pp}", True, "Black")
+            text2 = font.render(f"Tipo: {pok.attack_list[3].typ}", True, "Black")
+
+        # Dibujar el texto en pantalla
+        SCREEN.blit(text1, (975, 575))
+        SCREEN.blit(text2, (960, 650))
+
+        # Manejo de eventos
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
             if event.type == pygame.MOUSEBUTTONDOWN:
-                if any(button.checkForInput(pygame.mouse.get_pos()) for button in [BUTTON_AAA, BUTTON_BBB, BUTTON_CCC, BUTTON_DDD]):
+                if any(button.checkForInput(mouse_pos) for button in buttons):
                     sound_select.play()
 
         pygame.display.update()
+
 
 
 def show_currently(equipo):
     image_path = os.path.join(base_dir, "../../assets/pokemons", f"{equipo[0].nombre}_back.png")
     if os.path.exists(image_path):
         image = pygame.image.load(image_path).convert_alpha()
-        image = pygame.transform.scale(image, (512, 256))
+        image = pygame.transform.scale(image, (360, 360))
         image_x = 100
-        image_y = 275
+        image_y = 145
         SCREEN.blit(image, (image_x, image_y))
 
 def combat_menu(equipo, seleccionados):
@@ -95,6 +128,6 @@ def combat_menu(equipo, seleccionados):
                     return
                 if ATACAR_BUTTON.checkForInput(pygame.mouse.get_pos()):
                     sound_select.play()
-                    show_attack_options()
+                    show_attack_options(equipo[0])
 
         pygame.display.update()
