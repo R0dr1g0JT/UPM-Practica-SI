@@ -54,7 +54,7 @@ def show_attack_options():
 
 
 def show_currently(equipo):
-    image_path = os.path.join(base_dir, "../../assets/pokemons", f"{equipo[0].nombre}_back.bmp")
+    image_path = os.path.join(base_dir, "../../assets/pokemons", f"{equipo[0].nombre}_back.png")
     if os.path.exists(image_path):
         image = pygame.image.load(image_path).convert_alpha()
         image = pygame.transform.scale(image, (512, 256))
