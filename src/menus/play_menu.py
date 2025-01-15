@@ -123,7 +123,7 @@ def play():
 
             scroll_y = handle_scroll(event, scroll_y, scroll_y_max)
 
-            if event.type == pygame.MOUSEBUTTONDOWN:
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1: # Sólo procesamos clic izquierdo (botón 1)
                 if BACK_BUTTON.checkForInput(pygame.mouse.get_pos()):
                     sound_select.play()
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
