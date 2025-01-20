@@ -25,4 +25,6 @@ def guardar_tabla_efectividad(ruta="efectividad_aprendida.csv"):
 
 def cargar_tabla_efectividad(ruta="efectividad_aprendida.csv"):
     global efectividad_aprendida
-    efectividad_aprendida = pd.read_csv(ruta, index_col=0, dtype=float)
+    efectividad_aprendida = pd.read_csv(ruta, index_col=0)
+    efectividad_aprendida = efectividad_aprendida.astype(float)
+    return efectividad_aprendida
