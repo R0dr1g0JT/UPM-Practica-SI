@@ -4,7 +4,6 @@ from src.fight.pokemon import *
 from src.fight.turn import *
 
 pygame.init()
-
 def combat(equipo, ataques, pokemons):
     def add_message(message):
         if len(messages) >= max_messages:
@@ -51,6 +50,5 @@ def combat(equipo, ataques, pokemons):
 
     ganador = jugador1 if jugador1["equipo"] else jugador2
     add_message(f"¡{ganador['nombre']} gana el combate con {len(ganador['equipo'])} Pokémon restantes!")
-
     # Devuelve los mensajes para mostrarlos en la pantalla
     return messages
