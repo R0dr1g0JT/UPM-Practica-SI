@@ -32,5 +32,37 @@ while(x veces)
 de la ultima poblacion seleccionar al entrenador con la mejor aproximación de la tabla de tipos original
     -Guardar su tabla aprendida en un fichero .csv
 '''
+def calcular_aptitud(individuo, tabla_real):
+    # Usamos la diferencia cuadrática entre las tablas de tipos
+    diferencia = np.sum((individuo.get_tabla_tipos() - tabla_real) ** 2)
+    # Cuanto menor sea la diferencia, mejor será el individuo
+    aptitud = 1 / (1 + diferencia)  # Se invierte la diferencia para que una menor sea mejor
+    return aptitud
 
+
+def seleccion_por_ruleta(poblacion, tabla_real, num_padres):
+    aptitudes = []
+    suma_aptitudes = 0
+
+    # Calculamos las aptitudes de todos los individuos
+    for individuo in poblacion:
+        aptitud = calcular_aptitud(individuo, tabla_real)
+        aptitudes.append(aptitud)
+        suma_aptitudes += aptitud
+
+    # Calculamos las probabilidades de selección
+    probabilidades = [aptitud / suma_aptitudes for aptitud in aptitudes]
+
+    padres = []
+    for _ in range(num_padres):
+        # Selección por ruleta: elegir un valor aleatorio y determinar qué individuo le corresponde
+        r = random.random()
+        acumulado = 0
+        for i, probabilidad in enumerate(probabilidades):
+            acumulado += probabilidad
+            if acumulado >= r:
+                padres.append(poblacion[i])
+                break
+
+    return padres
 
