@@ -1,4 +1,5 @@
 import pandas as pd
+import random
 from src.fight.attack import Attack
 
 class Pokemon:
@@ -55,3 +56,10 @@ def crear_pokemon_por_id(dataframe_p, dataframe_a, id_poke):
             ataques.append(ataque)
     nuevo_pokemon.asignar_ataques(ataques)
     return nuevo_pokemon
+
+def elegir_pokemon_aleatorio(dataframe_p, dataframe_a):
+    df_pokemon = dataframe_p
+    df_attack = dataframe_a
+    id_poke_aleatorio = random.randint(1, 83)  # Los IDs van del 1 al 83
+    pokemon_elegido = crear_pokemon_por_id(df_pokemon, df_attack, id_poke_aleatorio)
+    return pokemon_elegido

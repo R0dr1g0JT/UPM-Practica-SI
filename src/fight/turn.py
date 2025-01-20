@@ -1,39 +1,4 @@
 import random
-import pandas as pd
-
-from src.fight.pokemon import crear_pokemon_por_id
-
-
-def cargar_csv(csv_file):
-    return pd.read_csv(csv_file, delimiter=';')
-
-def cargar_tabla_tipos(csv_path):
-    tabla = pd.read_csv(csv_path, delimiter=';', index_col=0)
-    tabla.index = tabla.index.str.strip()  # Limpiar espacios en índices
-    tabla.columns = tabla.columns.str.strip()  # Limpiar espacios en columnas
-    return tabla
-
-def elegir_pokemon(csv_file_p, csv_file_a):
-    df_pokemon = cargar_csv(csv_file_p)
-    df_attack = cargar_csv(csv_file_a)
-    pokemon_nombres = df_pokemon['Name'].tolist()  # Nombre de los Pokémon en el CSV
-    print("Elige tu Pokémon:")
-    for i, nombre in enumerate(pokemon_nombres, 1):
-        print(f"{i}. {nombre}")
-    eleccion = int(input("Ingresa el número de tu elección: "))
-    if 1 <= eleccion <= len(pokemon_nombres):
-        pokemon_elegido = crear_pokemon_por_id(df_pokemon, df_attack, eleccion)
-        return pokemon_elegido
-    else:
-        print("Elección inválida.")
-        return None
-
-def elegir_pokemon_aleatorio(csv_file_p, csv_file_a):
-    df_pokemon = cargar_csv(csv_file_p)
-    df_attack = cargar_csv(csv_file_a)
-    id_poke_aleatorio = random.randint(1, 83)  # Los IDs van del 1 al 83
-    pokemon_elegido = crear_pokemon_por_id(df_pokemon, df_attack, id_poke_aleatorio)
-    return pokemon_elegido
 
 def decidir_turno(jugador1, jugador2):
     if jugador1["equipo"][0].speed >= jugador2["equipo"][0].speed:

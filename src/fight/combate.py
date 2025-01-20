@@ -1,20 +1,15 @@
-import os
-from src.fight.turn import*
+from src.fight.turn import *
+from src.fight.carga_datos import *
+from src.fight.pokemon import *
 
 def juego():
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-    csv_path_pokemons = os.path.join(base_dir, "../../dataheets/gen01only3.csv")
-    csv_path_attacks = os.path.join(base_dir, "../../dataheets/attacks01.csv")
-    csv_tabla_tipos = os.path.join(base_dir, "../../dataheets/tabla_tipos_gen1.csv")
-    tabla_tipos = cargar_tabla_tipos(csv_tabla_tipos)
-
     jugador1 = {
         "nombre": "Héroe",
-        "equipo": [elegir_pokemon_aleatorio(csv_path_pokemons, csv_path_attacks) for _ in range(6)],
+        "equipo": [elegir_pokemon_aleatorio(dataframe_p, dataframe_a) for _ in range(6)],
     }
     jugador2 = {
         "nombre": "IA malévola",
-        "equipo": [elegir_pokemon_aleatorio(csv_path_pokemons, csv_path_attacks) for _ in range(6)],
+        "equipo": [elegir_pokemon_aleatorio(dataframe_p, dataframe_a) for _ in range(6)],
     }
 
     print(f"\n¡{jugador1['nombre']} y {jugador2['nombre']} están listos para el combate!")

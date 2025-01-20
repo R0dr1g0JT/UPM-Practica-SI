@@ -1,23 +1,9 @@
 import pygame
-import sys
-import os
-from src.menus.button import Button, get_font
-from src.fight.turn import cargar_csv
+from src.fight.carga_datos import *
 from src.fight.pokemon import *
 from src.fight.turn import *
 
 pygame.init()
-
-# Rutas y carga de datos
-base_dir = os.path.dirname(os.path.abspath(__file__))
-
-csv_path_pokemons = os.path.join(base_dir, "../../dataheets/gen01only3.csv")
-csv_path_ataques = os.path.join(base_dir, "../../dataheets/attacks01.csv")
-csv_tabla_tipos = os.path.join(base_dir, "../../dataheets/tabla_tipos_gen1.csv")
-
-tabla_tipos = cargar_tabla_tipos(csv_tabla_tipos)
-
-
 
 def combat(equipo, ataques, pokemons):
     def add_message(message):
