@@ -1,5 +1,5 @@
 from mierdas_ro.carga_datos import *
-from mierdas_ro.combate import *
+from descartados.combate import *
 
 class JuegoPokemon:
     def __init__(self, lista_pokemon, matriz_efectividad):
