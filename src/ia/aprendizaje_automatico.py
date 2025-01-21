@@ -5,7 +5,7 @@ from aprender_tabla_tipos import ejecutar_simulaciones, comparar_tablas
 from src.ia.modificar_tabla_tipos import guardar_tabla_efectividad
 
 
-def aprendizaje_automatico(num_individuos = 100, num_generaciones = 5000):
+def aprendizaje_automatico(num_individuos = 200, num_generaciones = 10000):
     prob_mutar_pokemon = 0.3
     prob_mutar_tabla_tipos = 0.1
     poblacion = []
