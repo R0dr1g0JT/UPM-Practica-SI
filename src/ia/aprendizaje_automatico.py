@@ -2,7 +2,7 @@ from individuo import *
 
 
 
-def aprendizaje_automatico(num_individuos = 500, num_generaciones = 20000):
+def aprendizaje_automatico(num_individuos = 500, num_generaciones = 20000, probMut = 0.2):
 
     poblacion = []
     poblacion_tmp = []
@@ -10,6 +10,8 @@ def aprendizaje_automatico(num_individuos = 500, num_generaciones = 20000):
         poblacion.append(generar_individuo())
 
     for i in range(num_generaciones):
+        #cada individo hace 1 combate con su pokemon
+
 
 
 '''Aprendizaje automatico
