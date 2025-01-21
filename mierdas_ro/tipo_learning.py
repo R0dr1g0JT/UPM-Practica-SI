@@ -23,6 +23,7 @@ def guardar_tabla_efectividad(ruta="efectividad_aprendida.csv"):
     efectividad_aprendida.round(2).to_csv(ruta)
 
 
+
 def cargar_tabla_efectividad(ruta="efectividad_aprendida.csv"):
     global efectividad_aprendida
     efectividad_aprendida = pd.read_csv(ruta, index_col=0)
