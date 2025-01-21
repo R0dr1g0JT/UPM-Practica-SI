@@ -5,9 +5,9 @@ from aprender_tabla_tipos import ejecutar_simulaciones, comparar_tablas
 from src.ia.modificar_tabla_tipos import guardar_tabla_efectividad
 
 
-def aprendizaje_automatico(num_individuos = 100, num_generaciones = 10000):
+def aprendizaje_automatico(num_individuos = 100, num_generaciones = 100):
     prob_mutar_pokemon = 0.3
-    prob_mutar_tabla_tipos = 0.2
+    prob_mutar_tabla_tipos = 0.1
     poblacion = []
     poblacion_tmp = []
     for i in range(num_individuos):
@@ -22,12 +22,25 @@ def aprendizaje_automatico(num_individuos = 100, num_generaciones = 10000):
                 individuo.set_pokemon(elegir_pokemon_aleatorio(dataframe_p,dataframe_a))
 
             if random.random() <= prob_mutar_tabla_tipos:
-                None
+                individuo.set_tabla_tipos(mutar_tabla_tipos(individuo.tabla_tipos))
         print(f"Generación: {i}")
 
     mejor_individuo = buscar_mejor_individuo(poblacion)
     print(mejor_individuo.get_tabla_tipos())
     #guardar_tabla_efectividad(mejor_individuo.get_tabla_tipos())
+
+def mutar_tabla_tipos(tabla_tipos_individuo):
+    num_mutaciones = random.randint(1,3)
+    for i in range(num_mutaciones):
+
+        fila = random.choice(tabla_tipos.index)
+        columna = random.choice(tabla_tipos.columns)
+        nuevo_valor = random.uniform(0.1,0.4)
+        if random.random() <= 0.5:
+            tabla_tipos_individuo.at[fila, columna] += nuevo_valor
+        else:
+            tabla_tipos_individuo.at[fila, columna] -= nuevo_valor
+    return tabla_tipos_individuo
 
 
 def buscar_mejor_individuo(poblacion):
@@ -36,6 +49,8 @@ def buscar_mejor_individuo(poblacion):
 
     for individuo in poblacion:
         porcentaje_actual = comparar_tablas(individuo.get_tabla_tipos())
+        print(f"porcentaje acutal: {porcentaje_actual}, pokemon: {individuo.pokemon.nombre}")
+        print(f"{individuo.tabla_tipos}")
         if mejor_porcentaje < porcentaje_actual:
             mejor_individuo = individuo
             mejor_porcentaje = porcentaje_actual
