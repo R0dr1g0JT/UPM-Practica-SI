@@ -5,7 +5,7 @@ from aprender_tabla_tipos import ejecutar_simulaciones, comparar_tablas
 from src.ia.modificar_tabla_tipos import guardar_tabla_efectividad
 
 
-def aprendizaje_automatico(num_individuos = 500, num_generaciones = 20000):
+def aprendizaje_automatico(num_individuos = 100, num_generaciones = 10000):
     prob_mutar_pokemon = 0.3
     prob_mutar_tabla_tipos = 0.2
     poblacion = []
@@ -26,7 +26,6 @@ def aprendizaje_automatico(num_individuos = 500, num_generaciones = 20000):
         print(f"Generación: {i}")
 
     mejor_individuo = buscar_mejor_individuo(poblacion)
-    print("funciona")
     print(mejor_individuo.get_tabla_tipos())
     #guardar_tabla_efectividad(mejor_individuo.get_tabla_tipos())
 
@@ -40,7 +39,7 @@ def buscar_mejor_individuo(poblacion):
         if mejor_porcentaje < porcentaje_actual:
             mejor_individuo = individuo
             mejor_porcentaje = porcentaje_actual
-
+    print(f"mejor_porcentaje: {mejor_porcentaje}")
     return mejor_individuo
 
 

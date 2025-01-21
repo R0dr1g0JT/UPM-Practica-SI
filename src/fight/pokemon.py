@@ -25,6 +25,8 @@ class Pokemon:
         # Si no tiene PP en ningún ataque, usa Placaje
         return Attack("Placaje", "Normal", "Physical", 40, 100, 35)
 
+    def elegir_ataque_aleatorio(self):
+        return random.choice(self.attack_list)
 def crear_pokemon_por_id(dataframe_p, dataframe_a, id_poke):
     datos_pokemon = dataframe_p[dataframe_p['ID_p'] == id_poke].iloc[0]
     nombre = datos_pokemon['Name']
@@ -58,8 +60,4 @@ def crear_pokemon_por_id(dataframe_p, dataframe_a, id_poke):
     return nuevo_pokemon
 
 def elegir_pokemon_aleatorio(dataframe_p, dataframe_a):
-    df_pokemon = dataframe_p
-    df_attack = dataframe_a
-    id_poke_aleatorio = random.randint(1, 83)  # Los IDs van del 1 al 83
-    pokemon_elegido = crear_pokemon_por_id(df_pokemon, df_attack, id_poke_aleatorio)
-    return pokemon_elegido
+    return crear_pokemon_por_id(dataframe_p, dataframe_a, random.randint(1, 83))

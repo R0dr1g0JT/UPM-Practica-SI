@@ -2,7 +2,7 @@ import random
 import pandas as pd
 from src.ia.modificar_tabla_tipos import *
 from src.fight.carga_datos import *
-from src.fight.pokemon import elegir_pokemon_aleatorio
+from src.fight.pokemon import *
 
 # Fórmula de cálculo de daño
 def calcular_daño(nivel, ataque, poder, defensa, bonificacion, efectividad):
@@ -12,7 +12,7 @@ def calcular_daño(nivel, ataque, poder, defensa, bonificacion, efectividad):
 
 def simular_combate(pokemon_ia, pokemon_rival, tabla_tipos_individuo, delta=0.1):
     nivel = 50
-    atacante, defensor = (pokemon_ia, pokemon_rival) if pokemon_ia['Velocidad'] > pokemon_rival['Velocidad'] else (
+    atacante, defensor = (pokemon_ia, pokemon_rival) if pokemon_ia.speed > pokemon_rival.speed else (
     pokemon_rival, pokemon_ia)
 
     max_turnos = 1000  # Limitar el combate a un máximo de 1000 turnos
@@ -24,44 +24,44 @@ def simular_combate(pokemon_ia, pokemon_rival, tabla_tipos_individuo, delta=0.1)
             print("Combate finalizado por límite de turnos.")
             return 'Empate'
 
-        ataque = random.choice(atacante['Ataques'])
-        tipo_ataque = ataque['Tipo']
-        poder = ataque['Potencia']
-        categoria = ataque['Categoria']
-        ataque_valor = atacante['Ataque'] if categoria == 'Physical' else atacante['Ataque_Especial']
-        defensa_valor = defensor['Defensa'] if categoria == 'Physical' else defensor['Defensa_Especial']
-        bonificacion = 1.5 if tipo_ataque in [atacante['Tipo1'], atacante['Tipo2']] else 1
+        ataque = atacante.elegir_ataque_aleatorio()
+        tipo_ataque = ataque.typ
+        poder = ataque.power
+        categoria = ataque.category
+        ataque_valor = atacante.attack if categoria == 'Physical' else atacante.sp_attack
+        defensa_valor = defensor.defense if categoria == 'Physical' else defensor.sp_defense
+        bonificacion = 1.5 if tipo_ataque in [atacante.type1, atacante.type2] else 1
 
         # Calcular daño esperado utilizando la tabla aprendida
-        efectividad_esperada = obtener_efectividad(tipo_ataque, defensor['Tipo1'], tabla_tipos_individuo)
-        if defensor['Tipo2'] != '':
-            efectividad_esperada *= obtener_efectividad(tipo_ataque, defensor['Tipo2'], tabla_tipos_individuo)
+        efectividad_esperada = obtener_efectividad(tipo_ataque, defensor.type1, tabla_tipos_individuo)
+        if defensor.type2 != '':
+            efectividad_esperada *= obtener_efectividad(tipo_ataque, defensor.type2, tabla_tipos_individuo)
 
         daño_esperado = calcular_daño(nivel, ataque_valor, poder, defensa_valor, bonificacion, efectividad_esperada,)
 
         # Calcular daño real utilizando la tabla real
-        efectividad_real = tabla_tipos.loc[tipo_ataque, defensor['Tipo1']]
-        if defensor['Tipo2'] != ' ':
-            efectividad_real *= tabla_tipos.loc[tipo_ataque, defensor['Tipo2']]
+        efectividad_real = tabla_tipos.loc[tipo_ataque, defensor.type1]
+        if defensor.type2 != ' ':
+            efectividad_real *= tabla_tipos.loc[tipo_ataque, defensor.type2]
         daño_real = calcular_daño(nivel, ataque_valor, poder, defensa_valor, bonificacion, efectividad_real)
 
         # Comparar daño real con esperado
         if daño_real > daño_esperado:
             # El ataque es más fuerte de lo que se esperaba, aumentar efectividad
-            actualizar_efectividad(tipo_ataque, defensor['Tipo1'], 2, tabla_tipos_individuo)
-            if defensor['Tipo2'] != '':
-                actualizar_efectividad(tipo_ataque, defensor['Tipo2'], 2, tabla_tipos_individuo)
+            actualizar_efectividad(tipo_ataque, defensor.type1, 2, tabla_tipos_individuo)
+            if defensor.type2 != '':
+                actualizar_efectividad(tipo_ataque, defensor.type2, 2, tabla_tipos_individuo)
         elif daño_real < daño_esperado:
             # El ataque es más débil de lo que se esperaba, disminuir efectividad
-            actualizar_efectividad(tipo_ataque, defensor['Tipo1'], 0.5, tabla_tipos_individuo)
-            if defensor['Tipo2'] != '':
-                actualizar_efectividad(tipo_ataque, defensor['Tipo2'], 0.5, tabla_tipos_individuo)
+            actualizar_efectividad(tipo_ataque, defensor.type1, 0.5, tabla_tipos_individuo)
+            if defensor.type2 != '':
+                actualizar_efectividad(tipo_ataque, defensor.type2, 0.5, tabla_tipos_individuo)
 
         # Aplicar daño real al defensor
-        defensor['HP'] -= daño_real
+        defensor.hp_max -= daño_real
 
         # Verificar si el defensor fue derrotado
-        if defensor['HP'] <= 0:
+        if defensor.hp_max <= 0:
             return 'IA' if defensor == pokemon_rival else 'Rival'
 
         # Cambiar roles atacante-defensor
@@ -94,16 +94,6 @@ def ejecutar_simulaciones(n_simulaciones, pokemon_individuo, tabla_tipos_individ
         if ganador == 'IA':
             victorias_ia += 1
 
-    '''print(f"Victorias IA: {victorias_ia}/{n_simulaciones} ({(victorias_ia / n_simulaciones) * 100:.2f}%)")
-    # Comparar las tablas y mostrar el porcentaje aprendido
-    porcentaje_aprendido = comparar_tablas()
-    print(f"Porcentaje de efectividades aprendidas correctamente (±0.1): {porcentaje_aprendido:.2f}%")
-
-    guardar_tabla_efectividad()
-
-
-if __name__ == "__main__":
-    ejecutar_simulaciones(10000000)'''
 
 
 

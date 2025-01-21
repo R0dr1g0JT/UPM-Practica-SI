@@ -1,8 +1,7 @@
-import random
 from src.menus.scrollbar import handle_scroll, draw_scrollbar
 from src.menus.combat_menu import *
 from src.menus.button import Button, get_font
-from src.fight.turn import cargar_csv
+from src.fight.carga_datos import cargar_csv
 from src.fight.pokemon import *
 
 pygame.init()
