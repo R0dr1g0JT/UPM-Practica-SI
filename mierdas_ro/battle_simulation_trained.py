@@ -2,6 +2,7 @@ import random
 import pandas as pd
 from tipo_learning import actualizar_efectividad, obtener_efectividad, guardar_tabla_efectividad, cargar_tabla_efectividad
 from carga_datos import pokemon_lista, efectividad_tipos_df
+from ia import historial_pokemon, seleccionar_pokemon_estrategico, elegir_mejor_ataque
 
 # Limpiar los nombres de tipos en la tabla real (eliminar espacios extra)
 efectividad_tipos_df.columns = efectividad_tipos_df.columns.str.strip()
@@ -9,15 +10,14 @@ efectividad_tipos_df.index = efectividad_tipos_df.index.str.strip()
 
 
 # Fórmula de cálculo de daño
-def calcular_daño(nivel, ataque, poder, defensa, bonificacion, efectividad, variacion):
-    daño = 0.01 * bonificacion * efectividad * variacion * (((0.2 * nivel + 1) * ataque * poder) / ((25 * defensa) + 2))
-    return round(daño)
+def calcular_dano(nivel, ataque, poder, defensa, bonificacion, efectividad, variacion):
+    dano = 0.01 * bonificacion * efectividad * variacion * (((0.2 * nivel + 1) * ataque * poder) / ((25 * defensa) + 2))
+    return round(dano)
 
 
-def simular_combate(pokemon_ia, pokemon_rival, delta=0.2):
+def simular_combate(pokemon_ia, pokemon_rival):
     nivel = 50
-    atacante, defensor = (pokemon_ia, pokemon_rival) if pokemon_ia['Velocidad'] > pokemon_rival['Velocidad'] else (
-    pokemon_rival, pokemon_ia)
+    atacante, defensor = (pokemon_ia, pokemon_rival) if pokemon_ia['Velocidad'] > pokemon_rival['Velocidad'] else (pokemon_rival, pokemon_ia)
 
     max_turnos = 1000  # Limitar el combate a un máximo de 1000 turnos
     turnos = 0
@@ -28,7 +28,11 @@ def simular_combate(pokemon_ia, pokemon_rival, delta=0.2):
             print("Combate finalizado por límite de turnos.")
             return 'Empate'
 
-        ataque = random.choice(atacante['Ataques'])
+        if atacante == pokemon_ia:
+            ataque = elegir_mejor_ataque(atacante, defensor, cargar_tabla_efectividad())
+        else:
+            ataque = random.choice(atacante['Ataques'])
+
         tipo_ataque = ataque['Tipo']
         poder = ataque['Potencia']
         categoria = ataque['Categoria']
@@ -42,79 +46,18 @@ def simular_combate(pokemon_ia, pokemon_rival, delta=0.2):
         efectividad = efectividad_tipos_df.loc[tipo_ataque, defensor['Tipo1']]
         if defensor['Tipo2'] != ' ':
             efectividad *= efectividad_tipos_df.loc[tipo_ataque, defensor['Tipo2']]
-        daño = calcular_daño(nivel, ataque_valor, poder, defensa_valor, bonificacion, efectividad, variacion)
+        dano = calcular_dano(nivel, ataque_valor, poder, defensa_valor, bonificacion, efectividad, variacion)
 
         # Aplicar daño al defensor
-        defensor['HP'] -= daño
+        defensor['HP'] -= dano
 
         # Verificar si el defensor fue derrotado
         if defensor['HP'] <= 0:
+            if atacante == pokemon_ia:
+                historial_pokemon.setdefault(defensor['Nombre'], []).append(atacante['Nombre'])
             return 'IA' if defensor == pokemon_rival else 'Rival'
 
         atacante, defensor = defensor, atacante
-
-
-def calcular_puntuacion_pokemon(pokemon, rival, tabla_efectividad):
-    puntuacion = 0
-
-    # Evaluar la efectividad del tipo del Pokémon contra el rival
-    efectividad_tipo1 = tabla_efectividad.loc[pokemon['Tipo1'], rival['Tipo1']]
-    if rival['Tipo2'] != ' ':
-        efectividad_tipo1 *= tabla_efectividad.loc[pokemon['Tipo1'], rival['Tipo2']]
-
-    efectividad_tipo2 = 1
-    if pokemon['Tipo2'] != ' ':
-        efectividad_tipo2 = tabla_efectividad.loc[pokemon['Tipo2'], rival['Tipo1']]
-        if rival['Tipo2'] != ' ':
-            efectividad_tipo2 *= tabla_efectividad.loc[pokemon['Tipo2'], rival['Tipo2']]
-
-    # Promedio de efectividades
-    efectividad_total = (efectividad_tipo1 + efectividad_tipo2) / (2 if pokemon['Tipo2'] else 1)
-    puntuacion += efectividad_total * 100  # Ponderación base para efectividad
-
-    # Evaluar la efectividad de los ataques del Pokémon
-    for ataque in pokemon['Ataques']:
-        efectividad_ataque = tabla_efectividad.loc[ataque['Tipo'], rival['Tipo1']]
-        if rival['Tipo2'] != ' ':
-            efectividad_ataque *= tabla_efectividad.loc[ataque['Tipo'], rival['Tipo2']]
-
-        probabilidad_exito = ataque['Precision'] / 100
-        puntuacion += efectividad_ataque * ataque['Potencia'] * probabilidad_exito * 0.2  # Ponderación por ataque
-
-    # Ponderar estadísticas
-    puntuacion += pokemon['Ataque'] * 0.3  # Peso para ataque físico
-    puntuacion += pokemon['Ataque_Especial'] * 0.3  # Peso para ataque especial
-    puntuacion += pokemon['Velocidad'] * 0.2  # Peso para velocidad
-    puntuacion += pokemon['Defensa'] * 0.1  # Peso para defensa física
-    puntuacion += pokemon['Defensa_Especial'] * 0.1  # Peso para defensa especial
-
-    debilidad_tipo1 = tabla_efectividad.loc[rival['Tipo1'], pokemon['Tipo1']]
-    if pokemon['Tipo2'] != ' ':
-        debilidad_tipo1 *= tabla_efectividad.loc[rival['Tipo1'], pokemon['Tipo2']]
-
-    debilidad_tipo2 = 1
-    if rival['Tipo2'] != ' ':
-        debilidad_tipo2 = tabla_efectividad.loc[rival['Tipo2'], pokemon['Tipo1']]
-        if pokemon['Tipo2'] != ' ':
-            debilidad_tipo2 *= tabla_efectividad.loc[rival['Tipo2'], pokemon['Tipo2']]
-
-    debilidad_total = (debilidad_tipo1 + debilidad_tipo2) / (2 if rival['Tipo2'] else 1)
-    puntuacion -= debilidad_total * 50  # Penalización con peso de 50
-
-    return puntuacion
-
-def seleccionar_pokemon_estrategico(rival, tabla_efectividad, pokemon_lista):
-    mejor_pokemon = None
-    mejor_puntuacion = -float('inf')
-
-    for pokemon in pokemon_lista:
-        puntuacion = calcular_puntuacion_pokemon(pokemon, rival, tabla_efectividad)
-        if puntuacion > mejor_puntuacion:
-            mejor_pokemon = pokemon
-            mejor_puntuacion = puntuacion
-
-    return mejor_pokemon
-
 
 def ejecutar_simulaciones(n_simulaciones):
     victorias_ia = 0
@@ -128,4 +71,4 @@ def ejecutar_simulaciones(n_simulaciones):
     print(f"Victorias IA: {victorias_ia}/{n_simulaciones} ({(victorias_ia / n_simulaciones) * 100:.2f}%)")
 
 if __name__ == "__main__":
-    ejecutar_simulaciones(30)
+    ejecutar_simulaciones(300)

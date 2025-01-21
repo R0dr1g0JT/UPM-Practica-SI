@@ -9,12 +9,12 @@ efectividad_tipos_df.index = efectividad_tipos_df.index.str.strip()
 
 
 # Fórmula de cálculo de daño
-def calcular_daño(nivel, ataque, poder, defensa, bonificacion, efectividad, variacion):
-    daño = 0.01 * bonificacion * efectividad * variacion * ((((0.2 * nivel) + 1) * ataque * poder) / ((25 * defensa) + 2))
+def calcular_daño(nivel, ataque, poder, defensa, bonificacion, efectividad):
+    daño = 0.01 * bonificacion * efectividad * ((((0.2 * nivel) + 1) * ataque * poder) / ((25 * defensa) + 2))
     return round(daño)
 
 
-def simular_combate(pokemon_ia, pokemon_rival, delta=0.2):
+def simular_combate(pokemon_ia, pokemon_rival, delta=0.1):
     nivel = 50
     atacante, defensor = (pokemon_ia, pokemon_rival) if pokemon_ia['Velocidad'] > pokemon_rival['Velocidad'] else (
     pokemon_rival, pokemon_ia)
@@ -41,24 +41,21 @@ def simular_combate(pokemon_ia, pokemon_rival, delta=0.2):
         if defensor['Tipo2'] != '':
             efectividad_esperada *= obtener_efectividad(tipo_ataque, defensor['Tipo2'])
 
-        variacion_real = random.randint(85, 100) / 100
-        daño_esperado = calcular_daño(nivel, ataque_valor, poder, defensa_valor, bonificacion, efectividad_esperada,
-                                      variacion_real)
+        daño_esperado = calcular_daño(nivel, ataque_valor, poder, defensa_valor, bonificacion, efectividad_esperada,)
 
         # Calcular daño real utilizando la tabla real
         efectividad_real = efectividad_tipos_df.loc[tipo_ataque, defensor['Tipo1']]
         if defensor['Tipo2'] != ' ':
             efectividad_real *= efectividad_tipos_df.loc[tipo_ataque, defensor['Tipo2']]
-        daño_real = calcular_daño(nivel, ataque_valor, poder, defensa_valor, bonificacion, efectividad_real,
-                                  variacion_real)
+        daño_real = calcular_daño(nivel, ataque_valor, poder, defensa_valor, bonificacion, efectividad_real)
 
         # Comparar daño real con esperado
-        if daño_real > (1 + delta) * daño_esperado:
+        if daño_real > daño_esperado:
             # El ataque es más fuerte de lo que se esperaba, aumentar efectividad
             actualizar_efectividad(tipo_ataque, defensor['Tipo1'], 2)
             if defensor['Tipo2'] != '':
                 actualizar_efectividad(tipo_ataque, defensor['Tipo2'], 2)
-        elif daño_real < (1 - delta) * daño_esperado:
+        elif daño_real < daño_esperado:
             # El ataque es más débil de lo que se esperaba, disminuir efectividad
             actualizar_efectividad(tipo_ataque, defensor['Tipo1'], 0.5)
             if defensor['Tipo2'] != '':
@@ -110,7 +107,7 @@ def ejecutar_simulaciones(n_simulaciones):
 
 
 if __name__ == "__main__":
-    ejecutar_simulaciones(100000000)
+    ejecutar_simulaciones(10000000)
 
 
 

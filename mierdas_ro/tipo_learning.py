@@ -6,7 +6,7 @@ tipos = ['Normal', 'Fighting', 'Flying', 'Poison', 'Ground', 'Rock', 'Bug', 'Fir
 efectividad_aprendida = pd.DataFrame(1.0, index=tipos, columns=tipos, dtype=float)
 
 
-def actualizar_efectividad(tipo_ataque, tipo_defensor, resultado_efectividad, alpha=0.1):
+def actualizar_efectividad(tipo_ataque, tipo_defensor, resultado_efectividad, alpha=0.05):
     if tipo_ataque in efectividad_aprendida.index and tipo_defensor in efectividad_aprendida.columns:
         valor_anterior = efectividad_aprendida.loc[tipo_ataque, tipo_defensor]
         nuevo_valor = alpha * resultado_efectividad + (1 - alpha) * valor_anterior
