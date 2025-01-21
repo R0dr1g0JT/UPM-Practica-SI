@@ -15,13 +15,13 @@ def simular_combate(pokemon_ia, pokemon_rival, tabla_tipos_individuo, delta=0.1)
     atacante, defensor = (pokemon_ia, pokemon_rival) if pokemon_ia.speed > pokemon_rival.speed else (
     pokemon_rival, pokemon_ia)
 
-    max_turnos = 1000  # Limitar el combate a un máximo de 1000 turnos
+    max_turnos = 100  # Limitar el combate a un máximo de 1000 turnos
     turnos = 0
 
     while True:
         turnos += 1
         if turnos > max_turnos:
-            print("Combate finalizado por límite de turnos.")
+            #print("Combate finalizado por límite de turnos.")
             return 'Empate'
 
         ataque = atacante.elegir_ataque_aleatorio()
