@@ -14,11 +14,11 @@ def obtener_efectividad(tipo_ataque, tipo_defensor, tabla_tipos_individuo):
     return 1.0  # Por defecto, neutro
 
 
-def guardar_tabla_efectividad(tabla_tipos_individuo, ruta="efectividad_aprendida.csv"):
+def guardar_tabla_efectividad(tabla_tipos_individuo, ruta="tabla_tipos_aprendida.csv"):
     tabla_tipos_individuo.round(2).to_csv(ruta)
 
 
-def cargar_tabla_efectividad(ruta="efectividad_aprendida.csv"):
+def cargar_tabla_efectividad(ruta="tabla_tipos_aprendida.csv"):
     global tabla_tipos
     tabla_tipos = pd.read_csv(ruta, index_col=0)
     tabla_tipos = tabla_tipos.astype(float)

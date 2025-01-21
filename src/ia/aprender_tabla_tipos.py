@@ -2,7 +2,7 @@ import random
 import pandas as pd
 from src.ia.modificar_tabla_tipos import *
 from src.fight.carga_datos import *
-
+from src.fight.pokemon import elegir_pokemon_aleatorio
 
 # Fórmula de cálculo de daño
 def calcular_daño(nivel, ataque, poder, defensa, bonificacion, efectividad):
@@ -88,7 +88,7 @@ def comparar_tablas(tabla_tipos_individuo):
 def ejecutar_simulaciones(n_simulaciones, pokemon_individuo, tabla_tipos_individuo):
     victorias_ia = 0
     for _ in range(n_simulaciones):
-        pokemon_rival = random.choice(dataframe_p)
+        pokemon_rival = elegir_pokemon_aleatorio(dataframe_p,dataframe_a)
         pokemon_ia = pokemon_individuo
         ganador = simular_combate(pokemon_ia, pokemon_rival, tabla_tipos_individuo)
         if ganador == 'IA':
@@ -99,11 +99,11 @@ def ejecutar_simulaciones(n_simulaciones, pokemon_individuo, tabla_tipos_individ
     porcentaje_aprendido = comparar_tablas()
     print(f"Porcentaje de efectividades aprendidas correctamente (±0.1): {porcentaje_aprendido:.2f}%")
 
-    guardar_tabla_efectividad()'''
+    guardar_tabla_efectividad()
 
 
 if __name__ == "__main__":
-    ejecutar_simulaciones(10000000)
+    ejecutar_simulaciones(10000000)'''
 
 
 

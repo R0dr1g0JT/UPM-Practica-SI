@@ -1,6 +1,8 @@
 import numpy as np
+import random
 from individuo import *
-from aprender_tabla_tipos import ejecutar_simulaciones
+from aprender_tabla_tipos import ejecutar_simulaciones, comparar_tablas
+from src.ia.modificar_tabla_tipos import guardar_tabla_efectividad
 
 
 def aprendizaje_automatico(num_individuos = 500, num_generaciones = 20000):
@@ -12,8 +14,34 @@ def aprendizaje_automatico(num_individuos = 500, num_generaciones = 20000):
         poblacion.append(generar_individuo())
 
     for i in range(num_generaciones):
+
         for individuo in poblacion:
-            ejecutar_simulaciones(1,individuo.get_pokemon(),individuo.get_tabla_tipos())
+            ejecutar_simulaciones(1,individuo.pokemon,individuo.tabla_tipos)
+
+            if random.random() <= prob_mutar_pokemon:
+                individuo.set_pokemon(elegir_pokemon_aleatorio(dataframe_p,dataframe_a))
+
+            if random.random() <= prob_mutar_tabla_tipos:
+                None
+        print(f"Generación: {i}")
+
+    mejor_individuo = buscar_mejor_individuo(poblacion)
+    print("funciona")
+    print(mejor_individuo.get_tabla_tipos())
+    #guardar_tabla_efectividad(mejor_individuo.get_tabla_tipos())
+
+
+def buscar_mejor_individuo(poblacion):
+    mejor_individuo = Individuo(None)
+    mejor_porcentaje = 0.0
+
+    for individuo in poblacion:
+        porcentaje_actual = comparar_tablas(individuo.get_tabla_tipos())
+        if mejor_porcentaje < porcentaje_actual:
+            mejor_individuo = individuo
+            mejor_porcentaje = porcentaje_actual
+
+    return mejor_individuo
 
 
 '''Aprendizaje automatico
@@ -36,6 +64,8 @@ while(x veces)
 de la ultima poblacion seleccionar al entrenador con la mejor aproximación de la tabla de tipos original
     -Guardar su tabla aprendida en un fichero .csv
 '''
+
+
 def calcular_aptitud(individuo, tabla_real):
     # Usamos la diferencia cuadrática entre las tablas de tipos
     diferencia = np.sum((individuo.get_tabla_tipos() - tabla_real) ** 2)
@@ -70,3 +100,4 @@ def seleccion_por_ruleta(poblacion, tabla_real, num_padres):
 
     return padres
 
+aprendizaje_automatico()
