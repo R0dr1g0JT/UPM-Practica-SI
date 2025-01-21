@@ -1,5 +1,3 @@
-import numpy as np
-import random
 from individuo import *
 from aprender_tabla_tipos import ejecutar_simulaciones, comparar_tablas
 from src.ia.modificar_tabla_tipos import guardar_tabla_efectividad
@@ -30,9 +28,9 @@ def aprendizaje_automatico(num_individuos = 200, num_generaciones = 10000):
                 individuo.set_tabla_tipos(mutar_tabla_tipos(individuo.tabla_tipos))
 
     mejor_individuo, mejor_porcentaje = buscar_mejor_individuo(poblacion)
-    print(f"mejor_porcentaje {comparar_tablas(mejor_individuo.get_tabla_tipos().abs())}")
+    print(f"mejor_porcentaje {comparar_tablas(mejor_individuo.get_tabla_tipos())}")
     print(mejor_individuo.get_tabla_tipos())
-    guardar_tabla_efectividad(mejor_individuo.get_tabla_tipos().abs())
+    guardar_tabla_efectividad(mejor_individuo.get_tabla_tipos())
 
 def mutar_tabla_tipos(tabla_tipos_individuo):
     num_mutaciones = random.randint(1,3)
