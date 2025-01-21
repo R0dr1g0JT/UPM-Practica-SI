@@ -1,6 +1,6 @@
 import random
 
-def calcular_efectividad(tabla_tipos, ataque, defensor):
+def calcular_efectividad_ataque(tabla_tipos, ataque, defensor):
     tipo_ataque = ataque.typ.strip()  # Limpiar espacios
     tipo1 = defensor.type1.strip()
     tipo2 = defensor.type2.strip() if defensor.type2 else None
@@ -12,12 +12,30 @@ def calcular_efectividad(tabla_tipos, ataque, defensor):
         print(f"Error: Tipo no encontrado: {e}")
         raise
 
+def calcular_efectividad_pokemon(tabla_tipos, atacante, defensor):
+    a_tipo1 = atacante.type1.strip()
+    a_tipo2 = atacante.type2.strip() if defensor.type2 else None
+    d_tipo1 = defensor.type1.strip()
+    d_tipo2 = defensor.type2.strip() if defensor.type2 else None
+    try:
+        efectividad1 = tabla_tipos.loc[a_tipo1, d_tipo1]
+        efectividad2 = tabla_tipos.loc[a_tipo2, d_tipo1] if a_tipo2 else 1.0
+        primera_efectividad = float(efectividad1) * float(efectividad2)
+
+        efectividad3 = tabla_tipos.loc[a_tipo1, d_tipo2] if d_tipo2 else 1.0
+        efectividad4 = tabla_tipos.loc[a_tipo2, d_tipo2] if a_tipo2 and d_tipo2 else 1.0
+        segunda_efectividad = float(efectividad3) * float(efectividad4)
+
+        return primera_efectividad * segunda_efectividad
+    except KeyError as e:
+        print(f"Error: Tipo no encontrado: {e}")
+        raise
 def calcular_dano(atacante, defensor, ataque, tabla_tipos):
     Lvl = 50  # Nivel del Pokémon atacante
     B = 1.5 if ataque.typ in [atacante.type1, atacante.type2] else 1  # Bonificación del mismo tipo
     V = random.randint(85, 100)  # Variación de daño
     P = ataque.power  # Potencia del ataque
-    E = calcular_efectividad(tabla_tipos, ataque, defensor) # Efectividad del ataque
+    E = calcular_efectividad_ataque(tabla_tipos, ataque, defensor) + calcular_efectividad_pokemon(tabla_tipos, atacante, defensor) # Efectividad del ataque
 
     if ataque.category == 'Physical':
         A = atacante.attack
