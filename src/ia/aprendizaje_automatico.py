@@ -1,15 +1,19 @@
+import numpy as np
 from individuo import *
-
+from aprender_tabla_tipos import ejecutar_simulaciones
 
 
 def aprendizaje_automatico(num_individuos = 500, num_generaciones = 20000):
-
+    prob_mutar_pokemon = 0.3
+    prob_mutar_tabla_tipos = 0.2
     poblacion = []
     poblacion_tmp = []
     for i in range(num_individuos):
         poblacion.append(generar_individuo())
 
     for i in range(num_generaciones):
+        for individuo in poblacion:
+            ejecutar_simulaciones(1,individuo.get_pokemon(),individuo.get_tabla_tipos())
 
 
 '''Aprendizaje automatico

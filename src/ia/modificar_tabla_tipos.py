@@ -1,22 +1,21 @@
 import pandas as pd
 
 
-def actualizar_efectividad(tipo_ataque, tipo_defensor, resultado_efectividad, tabla_tipos, alpha=0.05):
-    if tipo_ataque in tabla_tipos.index and tipo_defensor in tabla_tipos.columns:
-        valor_anterior = tabla_tipos.loc[tipo_ataque, tipo_defensor]
+def actualizar_efectividad(tipo_ataque, tipo_defensor, resultado_efectividad, tabla_tipos_individuo, alpha=0.05):
+    if tipo_ataque in tabla_tipos_individuo.index and tipo_defensor in tabla_tipos_individuo.columns:
+        valor_anterior = tabla_tipos_individuo.loc[tipo_ataque, tipo_defensor]
         nuevo_valor = alpha * resultado_efectividad + (1 - alpha) * valor_anterior
-        tabla_tipos.loc[tipo_ataque, tipo_defensor] = nuevo_valor
+        tabla_tipos_individuo.loc[tipo_ataque, tipo_defensor] = nuevo_valor
 
 
-def obtener_efectividad(tipo_ataque, tipo_defensor, tabla_tipos):
-    if tipo_ataque in tabla_tipos.index and tipo_defensor in tabla_tipos.columns:
-        return float(tabla_tipos.loc[tipo_ataque, tipo_defensor])
+def obtener_efectividad(tipo_ataque, tipo_defensor, tabla_tipos_individuo):
+    if tipo_ataque in tabla_tipos_individuo.index and tipo_defensor in tabla_tipos_individuo.columns:
+        return float(tabla_tipos_individuo.loc[tipo_ataque, tipo_defensor])
     return 1.0  # Por defecto, neutro
 
 
-def guardar_tabla_efectividad(ruta="efectividad_aprendida.csv"):
-    tabla_tipos.round(2).to_csv(ruta)
-
+def guardar_tabla_efectividad(tabla_tipos_individuo, ruta="efectividad_aprendida.csv"):
+    tabla_tipos_individuo.round(2).to_csv(ruta)
 
 
 def cargar_tabla_efectividad(ruta="efectividad_aprendida.csv"):

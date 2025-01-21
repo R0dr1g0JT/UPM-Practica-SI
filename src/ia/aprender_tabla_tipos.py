@@ -1,11 +1,7 @@
 import random
 import pandas as pd
-from src.ia.aprender_tabla_tipos import actualizar_efectividad, obtener_efectividad, guardar_tabla_efectividad
+from src.ia.modificar_tabla_tipos import *
 from src.fight.carga_datos import *
-
-# Limpiar los nombres de tipos en la tabla real (eliminar espacios extra)
-efectividad_tipos_df.columns = efectividad_tipos_df.columns.str.strip()
-efectividad_tipos_df.index = efectividad_tipos_df.index.str.strip()
 
 
 # Fórmula de cálculo de daño
@@ -98,12 +94,12 @@ def ejecutar_simulaciones(n_simulaciones, pokemon_individuo, tabla_tipos_individ
         if ganador == 'IA':
             victorias_ia += 1
 
-    print(f"Victorias IA: {victorias_ia}/{n_simulaciones} ({(victorias_ia / n_simulaciones) * 100:.2f}%)")
+    '''print(f"Victorias IA: {victorias_ia}/{n_simulaciones} ({(victorias_ia / n_simulaciones) * 100:.2f}%)")
     # Comparar las tablas y mostrar el porcentaje aprendido
     porcentaje_aprendido = comparar_tablas()
     print(f"Porcentaje de efectividades aprendidas correctamente (±0.1): {porcentaje_aprendido:.2f}%")
 
-    guardar_tabla_efectividad()
+    guardar_tabla_efectividad()'''
 
 
 if __name__ == "__main__":
