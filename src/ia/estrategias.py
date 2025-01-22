@@ -1,5 +1,12 @@
 import random
 
+# Definir colores usando códigos ANSI
+RESET = "\033[0m"  # Resetea el color
+GREEN = "\033[92m"  # Verde (muy eficaz)
+RED = "\033[91m"  # Rojo (no es eficaz)
+YELLOW = "\033[93m"  # Amarillo (neutro)
+
+
 def calcular_efectividad_ataque(tabla_tipos, ataque, defensor):
     tipo_ataque = ataque.typ.strip()  # Limpiar espacios
     tipo1 = defensor.type1.strip()
@@ -35,7 +42,7 @@ def calcular_dano(atacante, defensor, ataque, tabla_tipos):
     B = 1.5 if ataque.typ in [atacante.type1, atacante.type2] else 1  # Bonificación del mismo tipo
     V = random.randint(85, 100)  # Variación de daño
     P = ataque.power  # Potencia del ataque
-    E = calcular_efectividad_ataque(tabla_tipos, ataque, defensor) + calcular_efectividad_pokemon(tabla_tipos, atacante, defensor) # Efectividad del ataque
+    E = calcular_efectividad_ataque(tabla_tipos, ataque, defensor) + calcular_efectividad_pokemon(tabla_tipos, atacante, defensor)  # Efectividad del ataque
 
     if ataque.category == 'Physical':
         A = atacante.attack
@@ -43,8 +50,20 @@ def calcular_dano(atacante, defensor, ataque, tabla_tipos):
     else:  # ataque.category == 'Special'
         A = atacante.sp_attack
         D = defensor.sp_defense
+
     dano = 0.01 * B * E * V * (((0.2 * Lvl + 1) * A * P) / (25 * D) + 2)
+
+    # Construir el mensaje con colores
+    if E >= 2:
+        msg = f"{GREEN}{atacante.nombre} usó {ataque.name} y causó {dano:0.0f} de daño. ¡Es muy eficaz!{RESET}"
+    elif E < 1:
+        msg = f"{RED}{atacante.nombre} usó {ataque.name} y causó {dano:0.0f} de daño. No es muy eficaz...{RESET}"
+    else:
+        msg = f"{YELLOW}{atacante.nombre} usó {ataque.name} y causó {dano:0.0f} de daño.{RESET}"
+
+    print("\n", msg)
     return int(dano)
+
 
 #Esta estrategia consiste en escoger siempre el ataque con más daño de los 4
 def estrategia_mejor_dano(atacante, defensor, tabla_tipos):

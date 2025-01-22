@@ -57,6 +57,7 @@ def selection_ia(equipo, seleccionados):
                         mejor_pokemon = algoritmo_genetico(pokemon, tabla_tipos_aprendida, estrategia)
                         equipo_ia.append(mejor_pokemon)
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
+                    print("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n")
                     combat_menu(equipo, seleccionados, equipo_ia, estrategia)
                     return
                 if buttons[1].checkForInput(MENU_MOUSE_POS):
@@ -66,6 +67,7 @@ def selection_ia(equipo, seleccionados):
                         mejor_pokemon = algoritmo_genetico(pokemon, tabla_tipos_aprendida, estrategia)
                         equipo_ia.append(mejor_pokemon)
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
+                    print("\n\n\n\n\n\n\n\n\n\n\n\n")
                     combat_menu(equipo, seleccionados, equipo_ia, estrategia)
                     return
                 if buttons[2].checkForInput(MENU_MOUSE_POS):
@@ -75,6 +77,7 @@ def selection_ia(equipo, seleccionados):
                         mejor_pokemon = algoritmo_genetico(pokemon, tabla_tipos_aprendida, estrategia)
                         equipo_ia.append(mejor_pokemon)
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
+                    print("\n\n\n\n\n\n\n\n\n\n\n\n")
                     combat_menu(equipo, seleccionados, equipo_ia, estrategia)
                     return
                 if buttons[3].checkForInput(MENU_MOUSE_POS):
@@ -84,6 +87,7 @@ def selection_ia(equipo, seleccionados):
                         mejor_pokemon = algoritmo_genetico(pokemon, tabla_tipos_aprendida, estrategia)
                         equipo_ia.append(mejor_pokemon)
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
+                    print("\n\n\n\n\n\n\n\n\n\n\n\n")
                     combat_menu(equipo, seleccionados, equipo_ia, estrategia)
                     return
 
