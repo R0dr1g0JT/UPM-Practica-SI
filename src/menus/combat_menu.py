@@ -78,8 +78,9 @@ def combat_menu(equipo, seleccionados, equipo_ia, estrategia):
 
         SCREEN.blit(BG, (0, 0))
 
+
+
         # Mostrar el Pokémon que esté en combate
-        comprobar_vacia(equipo, equipo_ia)
         show_currently(equipo)
         show_enemy(equipo_ia)
 
@@ -105,5 +106,9 @@ def combat_menu(equipo, seleccionados, equipo_ia, estrategia):
                 if ATACAR_BUTTON.checkForInput(pygame.mouse.get_pos()):
                     sound_select.play()
                     show_attack_options(equipo[0], equipo, equipo_ia, estrategia)
+                    comprobar_vacia(equipo, equipo_ia)  # Verificación en cada iteración del bucle
+                    # Verifica si el menú final fue ejecutado y rompe el bucle
+                    if len(equipo) == 0 or len(equipo_ia) == 0:
+                        return  # Salir del bucle si se ejecuta el final_menu
 
         pygame.display.update()

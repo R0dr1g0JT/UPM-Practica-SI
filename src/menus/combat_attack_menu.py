@@ -5,6 +5,7 @@ from src.menus.button import Button, get_font
 from src.ia.estrategias import *
 from src.ia.seleccionar_pokemon import tabla_tipos_aprendida, tabla_tipos
 from src.fight.attack import *
+from src.menus.final_menu import final_menu
 
 pygame.init()
 
@@ -16,25 +17,18 @@ bg_at_path = os.path.join(base_dir, "../../assets/menu/bg_combat_at.png")
 BG_ALTERNATE = pygame.image.load(bg_at_path)
 BG_ALTERNATE = pygame.transform.scale(BG_ALTERNATE, (SCREEN.get_width(), SCREEN.get_height()))
 
+
 def comprobar_vacia(equipo, equipo_ia):
     if len(equipo) == 0:
-        while True:
-            # Mostrar el texto de la vida (Victoria)
-            font = get_font(25)  # Fuente para el texto
-            hp_text = f"¡¡¡HAS GANADO!!!"  # Texto a mostrar
-            text_surface = font.render(hp_text, True, "Black")  # Renderizar el texto
-            text_x = 700
-            text_y = 325
-            SCREEN.blit(text_surface, (text_x, text_y))  # Dibujar el texto en pantalla
+        hp_text = f"¡¡¡HAS GANADO!!!"  # Texto a mostrar
+        final_menu(hp_text)
+        return
     elif len(equipo_ia) == 0:
-        while True:
-            # Mostrar el texto de la vida (Victoria)
-            font = get_font(25)  # Fuente para el texto
-            hp_text = f"HAS PERDIDO"  # Texto a mostrar
-            text_surface = font.render(hp_text, True, "Black")  # Renderizar el texto
-            text_x = 700
-            text_y = 325
-            SCREEN.blit(text_surface, (text_x, text_y))  # Dibujar el texto en pantalla
+        hp_text = f"HAS PERDIDO"  # Texto a mostrar
+        final_menu(hp_text)
+        return
+
+
 def show_currently(equipo):
     image_path = os.path.join(base_dir, "../../assets/pokemons", f"{equipo[0].nombre}_back.png")
     if os.path.exists(image_path):
@@ -52,7 +46,6 @@ def show_currently(equipo):
         text_x = image_x + 100  # Centrar el texto sobre la imagen
         text_y = image_y - 30  # Colocar el texto encima de la imagen
         SCREEN.blit(text_surface, (text_x, text_y))  # Dibujar el texto en pantalla
-
 
 
 def show_enemy(equipo_ia):
@@ -75,47 +68,74 @@ def show_enemy(equipo_ia):
         text_y = image_y + 300  # Posición y del texto (debajo de la imagen)
         SCREEN.blit(text_surface, (text_x, text_y))  # Dibujar el texto en pantalla
 
+
 def turno_ataque(pokemon, rival, index_attack_list, tabla_tipos, estrategia, equipo_ia, equipo):
     ataque_sinPP = Attack("Placaje", "Normal", "Physical", 40, 100, 35)
     if pokemon.attack_list[index_attack_list].pp <= 0:
         dano_persona = calcular_dano(pokemon, rival, ataque_sinPP, tabla_tipos)
+        ataque_persona = ataque_sinPP
     else:
         dano_persona = calcular_dano(pokemon, rival, pokemon.attack_list[index_attack_list], tabla_tipos)
+        ataque_persona = pokemon.attack_list[index_attack_list]
 
     ataque_rival = seleccionar_estrategia(estrategia, rival, pokemon, tabla_tipos_aprendida)
     if ataque_rival.pp <= 0:
         dano_ia = calcular_dano(rival, pokemon, ataque_sinPP, tabla_tipos)
+        ataque_rival = ataque_sinPP
     else:
         dano_ia = calcular_dano(rival, pokemon, ataque_rival, tabla_tipos)
+        ataque_rival = ataque_rival
 
     if pokemon.speed >= rival.speed:
-        rival.hp_max -= dano_persona
+        rival.hp_max -= dano_definitivo(dano_persona, ataque_persona, pokemon)
         if pokemon.attack_list[index_attack_list].pp > 0:
             pokemon.attack_list[index_attack_list].pp -= 1
         if rival.hp_max <= 0:
+            print("\033[1;30;41m" + f"¡{equipo_ia[0].nombre} ha sido derrotado!" + '\033[0;m')
             equipo_ia.pop(0)
+            comprobar_vacia(equipo, equipo_ia)
             return
         else:
-            pokemon.hp_max -= dano_ia
+            pokemon.hp_max -= dano_definitivo(dano_ia, ataque_rival, rival)
             if ataque_rival.pp > 0:
                 ataque_rival.pp -= 1
             if pokemon.hp_max <= 0:
+                print("\033[1;30;41m" + f"¡{equipo[0].nombre} ha sido derrotado!" + '\033[0;m')
                 equipo.pop(0)
+                comprobar_vacia(equipo, equipo_ia)
                 return
     else:
-        pokemon.hp_max -= dano_ia
+        pokemon.hp_max -= dano_definitivo(dano_ia, ataque_rival, rival)
         if ataque_rival.pp > 0:
             ataque_rival.pp -= 1
         if pokemon.hp_max <= 0:
+            print("\033[1;30;41m" + f"¡{equipo[0].nombre} ha sido derrotado!" + '\033[0;m')
             equipo.pop(0)
+            comprobar_vacia(equipo, equipo_ia)
             return
         else:
-            rival.hp_max -= dano_persona
+            rival.hp_max -= dano_definitivo(dano_persona, ataque_persona, pokemon)
             if pokemon.attack_list[index_attack_list].pp > 0:
                 pokemon.attack_list[index_attack_list].pp -= 1
             if rival.hp_max <= 0:
+                print("\033[1;30;41m" + f"¡{equipo_ia[0].nombre} ha sido derrotado!" + '\033[0;m')
                 equipo_ia.pop(0)
+                comprobar_vacia(equipo, equipo_ia)
                 return
+
+
+def dano_definitivo(dano, ataque, pokemon):
+    random_number = random.randint(0, 100)
+    if (random_number > ataque.accuracy):
+        print("\n\n")
+        print(f"{pokemon.nombre} ha fallado el ataque {ataque.name}")
+        return 0
+    else:
+        print("\n\n")
+        print(f"{pokemon.nombre} ha causado {dano} de daño con el ataque {ataque.name}")
+
+        return dano
+
 
 def show_attack_options(pok, equipo, equipo_ia, estrategia):
     while True:
@@ -174,15 +194,19 @@ def show_attack_options(pok, equipo, equipo_ia, estrategia):
                 # Verificar si algún botón fue presionado y realizar acción
                 if buttons[0].checkForInput(mouse_pos):
                     turno_ataque(equipo[0], equipo_ia[0], 0, tabla_tipos, estrategia, equipo_ia, equipo)
+                    comprobar_vacia(equipo, equipo_ia)
                     return
                 if buttons[1].checkForInput(mouse_pos):
                     turno_ataque(equipo[0], equipo_ia[0], 1, tabla_tipos, estrategia, equipo_ia, equipo)
+                    comprobar_vacia(equipo, equipo_ia)
                     return
                 if buttons[2].checkForInput(mouse_pos):
                     turno_ataque(equipo[0], equipo_ia[0], 2, tabla_tipos, estrategia, equipo_ia, equipo)
+                    comprobar_vacia(equipo, equipo_ia)
                     return
                 if buttons[3].checkForInput(mouse_pos):
                     turno_ataque(equipo[0], equipo_ia[0], 3, tabla_tipos, estrategia, equipo_ia, equipo)
+                    comprobar_vacia(equipo, equipo_ia)
                     return
 
         pygame.display.update()
