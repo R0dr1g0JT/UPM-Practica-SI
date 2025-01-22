@@ -5,8 +5,8 @@ def calcular_efectividad_ataque(tabla_tipos, ataque, defensor):
     tipo1 = defensor.type1.strip()
     tipo2 = defensor.type2.strip() if defensor.type2 else None
     try:
-        efectividad1 = tabla_tipos.loc[tipo1, tipo_ataque]
-        efectividad2 = tabla_tipos.loc[tipo2, tipo_ataque] if tipo2 else 1.0
+        efectividad1 = tabla_tipos.loc[tipo_ataque, tipo1]
+        efectividad2 = tabla_tipos.loc[tipo_ataque, tipo2] if tipo2 else 1.0
         return float(efectividad1) * float(efectividad2)
     except KeyError as e:
         print(f"Error: Tipo no encontrado: {e}")
@@ -98,3 +98,13 @@ def estrategia_conservar_pp(atacante):
         return atacante.attack_list[2]
     else:
         return atacante.attack_list[3]
+
+def seleccionar_estrategia(estrategia, atacante, defensor, tabla_tipos):
+    if estrategia == 'aleatoria':
+        return estrategia_aleatoria(atacante)
+    elif estrategia == 'mejor_dano':
+        return estrategia_mejor_dano(atacante, defensor, tabla_tipos)
+    elif estrategia == 'peor_dano':
+        return estrategia_peor_dano(atacante, defensor, tabla_tipos)
+    elif estrategia == 'conservar_pp':
+        return estrategia_conservar_pp(atacante)
