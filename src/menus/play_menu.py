@@ -1,8 +1,5 @@
 from src.menus.scrollbar import handle_scroll, draw_scrollbar
-from src.menus.combat_menu import *
-from src.menus.button import Button, get_font
-from src.fight.carga_datos import cargar_csv
-from src.fight.pokemon import *
+from src.menus.selection_ia import *
 
 pygame.init()
 
@@ -135,7 +132,7 @@ def play():
                 if COMBAT_BUTTON and COMBAT_BUTTON.checkForInput(pygame.mouse.get_pos()):
                     sound_select.play()
                     pygame.mixer.music.stop()
-                    combat_menu(equipo, seleccionados)
+                    selection_ia(equipo, seleccionados)
 
                 # Mover este bloque dentro del bucle de eventos
                 for rect, pokemon in rect_positions:

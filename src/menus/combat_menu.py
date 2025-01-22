@@ -96,7 +96,7 @@ def show_currently(equipo):
         image_y = 145
         SCREEN.blit(image, (image_x, image_y))
 
-def combat_menu(equipo, seleccionados):
+def combat_menu(equipo, seleccionados, equipo_ia):
     while True:
         if not pygame.mixer.music.get_busy():
             pygame.mixer.music.load(music_path_back)
