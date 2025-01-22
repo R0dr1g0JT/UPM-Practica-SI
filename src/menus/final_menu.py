@@ -1,7 +1,7 @@
 import os
 import sys
 import pygame
-from src.ia.seleccionar_pokemon import *
+from src.ia.seleccionar_equipo import *
 from src.menus.combat_menu import *
 
 # Inicialización de Pygame

@@ -3,7 +3,7 @@ import pygame
 import os
 from src.menus.button import Button, get_font
 from src.ia.estrategias import *
-from src.ia.seleccionar_pokemon import tabla_tipos_aprendida, tabla_tipos
+from src.ia.seleccionar_equipo import tabla_tipos_aprendida, tabla_tipos
 from src.fight.attack import *
 from src.menus.final_menu import final_menu
 

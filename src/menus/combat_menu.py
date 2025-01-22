@@ -1,7 +1,7 @@
 import sys
 import pygame
 from src.menus.button import Button, get_font
-from src.ia.seleccionar_pokemon import *
+from src.ia.seleccionar_equipo import *
 from src.menus.combat_attack_menu import *
 
 pygame.init()
