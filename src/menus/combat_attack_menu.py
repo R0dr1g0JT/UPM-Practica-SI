@@ -86,6 +86,7 @@ def turno_ataque(pokemon, rival, index_attack_list, tabla_tipos, estrategia, equ
         dano_ia = calcular_dano(rival, pokemon, ataque_rival, tabla_tipos)
         ataque_rival = ataque_rival
 
+    print("\n\n\n")
     if pokemon.speed >= rival.speed:
         rival.hp_max -= dano_definitivo(dano_persona, ataque_persona, pokemon)
         if pokemon.attack_list[index_attack_list].pp > 0:
@@ -127,11 +128,9 @@ def turno_ataque(pokemon, rival, index_attack_list, tabla_tipos, estrategia, equ
 def dano_definitivo(dano, ataque, pokemon):
     random_number = random.randint(0, 100)
     if (random_number > ataque.accuracy):
-        print("\n\n")
         print(f"{pokemon.nombre} ha fallado el ataque {ataque.name}")
         return 0
     else:
-        print("\n\n")
         print(f"{pokemon.nombre} ha causado {dano} de daño con el ataque {ataque.name}")
 
         return dano

@@ -1,4 +1,4 @@
-from mierdas_ro.carga_datos import *
+from ia_alternativa.carga_datos import *
 from descartados.combate import *
 
 class JuegoPokemon:
