@@ -26,7 +26,7 @@ def generar_equipo_aleatorio():
     return [crear_pokemon_por_id(dataframe_p, dataframe_a, random.randint(1, 83)) for _ in range(6)]
 
 
-def algoritmo_genetico(equipo_usuario, tabla_tipos, estrategia, generaciones=75, num_individuos=100):
+def algoritmo_genetico(equipo_usuario, tabla_tipos, estrategia, generaciones=100, num_individuos=100):
     # Crear la población inicial de 83 Pokémon
     poblacion = []
 
@@ -41,18 +41,18 @@ def algoritmo_genetico(equipo_usuario, tabla_tipos, estrategia, generaciones=75,
         peor_indice = min(range(len(fitness)), key=lambda i: fitness[i])
         peor_equipo = poblacion[peor_indice]
 
-        # Cruce: Reemplazar la población con clones del mejor Pokémon
+
         poblacion.remove(peor_equipo)
+        poblacion.append(generar_equipo_aleatorio())
 
     # Evaluar de nuevo el fitness para los Pokémon de la población
     fitness = [calcular_fitness_equipo(equipo_usuario, equipo_ia, tabla_tipos, estrategia) for equipo_ia in poblacion]
 
-    # Seleccionar el mejor Pokémon final
+
     mejor_indice_final = max(range(len(fitness)), key=lambda i: fitness[i])
     mejor_equipo_final = poblacion[mejor_indice_final]
 
     print("Mejor equipo IA: ", mejor_equipo_final[0].nombre, mejor_equipo_final[1].nombre, mejor_equipo_final[2].nombre, mejor_equipo_final[3].nombre, mejor_equipo_final[4].nombre, mejor_equipo_final[5].nombre)
-    # Retornar el mejor Pokémon
     return mejor_equipo_final
 
 
