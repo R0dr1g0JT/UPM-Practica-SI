@@ -79,7 +79,7 @@ def turno_ataque(pokemon, rival, index_attack_list, tabla_tipos, estrategia, equ
             return
         else:
             rival.hp_max -= dano_persona
-            pokemon.ataque.pp -= 1
+            pokemon.attack_list[index_attack_list].pp -= 1
             if rival.hp_max <= 0:
                 equipo_ia.pop(0)
                 return
