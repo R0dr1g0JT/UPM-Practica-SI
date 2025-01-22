@@ -79,6 +79,7 @@ def combat_menu(equipo, seleccionados, equipo_ia, estrategia):
         SCREEN.blit(BG, (0, 0))
 
         # Mostrar el Pokémon que esté en combate
+        comprobar_vacia(equipo, equipo_ia)
         show_currently(equipo)
         show_enemy(equipo_ia)
 

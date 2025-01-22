@@ -42,6 +42,7 @@ def algoritmo_genetico(rival, tabla_tipos, estrategia, generaciones=100, num_ind
     mejor_indice_final = max(range(len(fitness)), key=lambda i: fitness[i])
     mejor_pokemon_final = poblacion[mejor_indice_final]
 
+    print("Mejor Pokemon contra: ", rival.nombre , " es : " , mejor_pokemon_final.nombre)
     # Retornar el mejor Pokémon
     return mejor_pokemon_final
 
@@ -53,6 +54,6 @@ if __name__ == "__main__":
     print("Rival:", rival.nombre)
 
     estrategia = 'mejor_dano'
-    mejor_pokemon = algoritmo_genetico(rival, tabla_tipos, estrategia)
-    print("Mejor Pokémon generado:", mejor_pokemon.nombre)
+    algoritmo_genetico(rival, tabla_tipos, estrategia)
+
 

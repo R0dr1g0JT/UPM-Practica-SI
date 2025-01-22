@@ -4,6 +4,7 @@ import os
 from src.menus.button import Button, get_font
 from src.ia.estrategias import *
 from src.ia.seleccionar_pokemon import tabla_tipos_aprendida, tabla_tipos
+from src.fight.attack import *
 
 pygame.init()
 
@@ -15,6 +16,25 @@ bg_at_path = os.path.join(base_dir, "../../assets/menu/bg_combat_at.png")
 BG_ALTERNATE = pygame.image.load(bg_at_path)
 BG_ALTERNATE = pygame.transform.scale(BG_ALTERNATE, (SCREEN.get_width(), SCREEN.get_height()))
 
+def comprobar_vacia(equipo, equipo_ia):
+    if len(equipo) == 0:
+        while True:
+            # Mostrar el texto de la vida (Victoria)
+            font = get_font(25)  # Fuente para el texto
+            hp_text = f"¡¡¡HAS GANADO!!!"  # Texto a mostrar
+            text_surface = font.render(hp_text, True, "Black")  # Renderizar el texto
+            text_x = 700
+            text_y = 325
+            SCREEN.blit(text_surface, (text_x, text_y))  # Dibujar el texto en pantalla
+    elif len(equipo_ia) == 0:
+        while True:
+            # Mostrar el texto de la vida (Victoria)
+            font = get_font(25)  # Fuente para el texto
+            hp_text = f"HAS PERDIDO"  # Texto a mostrar
+            text_surface = font.render(hp_text, True, "Black")  # Renderizar el texto
+            text_x = 700
+            text_y = 325
+            SCREEN.blit(text_surface, (text_x, text_y))  # Dibujar el texto en pantalla
 def show_currently(equipo):
     image_path = os.path.join(base_dir, "../../assets/pokemons", f"{equipo[0].nombre}_back.png")
     if os.path.exists(image_path):
@@ -56,33 +76,47 @@ def show_enemy(equipo_ia):
         SCREEN.blit(text_surface, (text_x, text_y))  # Dibujar el texto en pantalla
 
 def turno_ataque(pokemon, rival, index_attack_list, tabla_tipos, estrategia, equipo_ia, equipo):
-    dano_persona = calcular_dano(pokemon, rival, pokemon.attack_list[index_attack_list], tabla_tipos)
+    ataque_sinPP = Attack("Placaje", "Normal", "Physical", 40, 100, 35)
+    if pokemon.attack_list[index_attack_list].pp <= 0:
+        dano_persona = calcular_dano(pokemon, rival, ataque_sinPP, tabla_tipos)
+    else:
+        dano_persona = calcular_dano(pokemon, rival, pokemon.attack_list[index_attack_list], tabla_tipos)
+
     ataque_rival = seleccionar_estrategia(estrategia, rival, pokemon, tabla_tipos_aprendida)
-    dano_ia = calcular_dano(rival, pokemon, ataque_rival, tabla_tipos)
+    if ataque_rival.pp <= 0:
+        dano_ia = calcular_dano(rival, pokemon, ataque_sinPP, tabla_tipos)
+    else:
+        dano_ia = calcular_dano(rival, pokemon, ataque_rival, tabla_tipos)
+
     if pokemon.speed >= rival.speed:
         rival.hp_max -= dano_persona
-        pokemon.attack_list[index_attack_list].pp -= 1
+        if pokemon.attack_list[index_attack_list].pp > 0:
+            pokemon.attack_list[index_attack_list].pp -= 1
         if rival.hp_max <= 0:
             equipo_ia.pop(0)
             return
         else:
             pokemon.hp_max -= dano_ia
-            ataque_rival.pp -= 1
+            if ataque_rival.pp > 0:
+                ataque_rival.pp -= 1
             if pokemon.hp_max <= 0:
                 equipo.pop(0)
                 return
     else:
         pokemon.hp_max -= dano_ia
-        ataque_rival.pp -= 1
+        if ataque_rival.pp > 0:
+            ataque_rival.pp -= 1
         if pokemon.hp_max <= 0:
             equipo.pop(0)
             return
         else:
             rival.hp_max -= dano_persona
-            pokemon.attack_list[index_attack_list].pp -= 1
+            if pokemon.attack_list[index_attack_list].pp > 0:
+                pokemon.attack_list[index_attack_list].pp -= 1
             if rival.hp_max <= 0:
                 equipo_ia.pop(0)
                 return
+
 def show_attack_options(pok, equipo, equipo_ia, estrategia):
     while True:
         SCREEN.blit(BG_ALTERNATE, (0, 0))
