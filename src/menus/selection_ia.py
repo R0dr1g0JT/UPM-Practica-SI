@@ -54,37 +54,37 @@ def selection_ia(equipo, seleccionados):
                     sound_select.play()
                     estrategia = 'aleatoria'
                     for pokemon in equipo:
-                        mejor_pokemon = algoritmo_genetico(pokemon, tabla_tipos, estrategia)
+                        mejor_pokemon = algoritmo_genetico(pokemon, tabla_tipos_aprendida, estrategia)
                         equipo_ia.append(mejor_pokemon)
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
-                    combat_menu(equipo, seleccionados, equipo_ia)
+                    combat_menu(equipo, seleccionados, equipo_ia, estrategia)
                     return
                 if buttons[1].checkForInput(MENU_MOUSE_POS):
                     sound_select.play()
                     estrategia = 'mejor_dano'
                     for pokemon in equipo:
-                        mejor_pokemon = algoritmo_genetico(pokemon, tabla_tipos, estrategia)
+                        mejor_pokemon = algoritmo_genetico(pokemon, tabla_tipos_aprendida, estrategia)
                         equipo_ia.append(mejor_pokemon)
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
-                    combat_menu(equipo, seleccionados, equipo_ia)
+                    combat_menu(equipo, seleccionados, equipo_ia, estrategia)
                     return
                 if buttons[2].checkForInput(MENU_MOUSE_POS):
                     sound_select.play()
                     estrategia = 'peor_dano'
                     for pokemon in equipo:
-                        mejor_pokemon = algoritmo_genetico(pokemon, tabla_tipos, estrategia)
+                        mejor_pokemon = algoritmo_genetico(pokemon, tabla_tipos_aprendida, estrategia)
                         equipo_ia.append(mejor_pokemon)
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
-                    combat_menu(equipo, seleccionados, equipo_ia)
+                    combat_menu(equipo, seleccionados, equipo_ia, estrategia)
                     return
                 if buttons[3].checkForInput(MENU_MOUSE_POS):
                     sound_select.play()
                     estrategia = 'conservar_pp'
                     for pokemon in equipo:
-                        mejor_pokemon = algoritmo_genetico(pokemon, tabla_tipos, estrategia)
+                        mejor_pokemon = algoritmo_genetico(pokemon, tabla_tipos_aprendida, estrategia)
                         equipo_ia.append(mejor_pokemon)
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
-                    combat_menu(equipo, seleccionados, equipo_ia)
+                    combat_menu(equipo, seleccionados, equipo_ia, estrategia)
                     return
 
         pygame.display.update()
