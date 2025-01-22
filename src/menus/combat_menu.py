@@ -29,10 +29,11 @@ BG_ALTERNATE = pygame.image.load(bg_at_path)
 BG_ALTERNATE = pygame.transform.scale(BG_ALTERNATE, (SCREEN.get_width(), SCREEN.get_height()))
 
 
-def show_attack_options(pok,equipo):
+def show_attack_options(pok, equipo, equipo_ia):
     while True:
         SCREEN.blit(BG_ALTERNATE, (0, 0))
         show_currently(equipo)
+        show_enemy(equipo_ia)
 
         # Botones con ataques
         BUTTON_ATK1 = Button(image=None, pos=(475, 575), text_input=f"{pok.attack_list[0].name}", font=get_font(20),
@@ -96,6 +97,15 @@ def show_currently(equipo):
         image_y = 145
         SCREEN.blit(image, (image_x, image_y))
 
+def show_enemy(equipo_ia):
+    image_path = os.path.join(base_dir, "../../assets/pokemons", f"{equipo_ia[0].nombre}.png")
+    if os.path.exists(image_path):
+        image = pygame.image.load(image_path).convert_alpha()
+        image = pygame.transform.scale(image, (280, 280))
+        image_x = 720
+        image_y = 0
+        SCREEN.blit(image, (image_x, image_y))
+
 def combat_menu(equipo, seleccionados, equipo_ia):
     while True:
         if not pygame.mixer.music.get_busy():
@@ -107,6 +117,7 @@ def combat_menu(equipo, seleccionados, equipo_ia):
 
         # Mostrar el Pokémon que esté en combate
         show_currently(equipo)
+        show_enemy(equipo_ia)
 
         # Botones "RENDIRSE" y "ATACAR"
         RENDIRSE_BUTTON = Button(image=None, pos=(1000, 650), text_input="RENDIRSE", font=get_font(25), base_color="Black", hovering_color="Green")
@@ -129,6 +140,6 @@ def combat_menu(equipo, seleccionados, equipo_ia):
                     return
                 if ATACAR_BUTTON.checkForInput(pygame.mouse.get_pos()):
                     sound_select.play()
-                    show_attack_options(equipo[0], equipo)
+                    show_attack_options(equipo[0], equipo, equipo_ia)
 
         pygame.display.update()

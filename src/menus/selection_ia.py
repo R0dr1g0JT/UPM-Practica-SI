@@ -58,6 +58,7 @@ def selection_ia(equipo, seleccionados):
                         equipo_ia.append(mejor_pokemon)
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
                     combat_menu(equipo, seleccionados, equipo_ia)
+                    return
                 if buttons[1].checkForInput(MENU_MOUSE_POS):
                     sound_select.play()
                     estrategia = 'mejor_dano'
@@ -66,6 +67,7 @@ def selection_ia(equipo, seleccionados):
                         equipo_ia.append(mejor_pokemon)
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
                     combat_menu(equipo, seleccionados, equipo_ia)
+                    return
                 if buttons[2].checkForInput(MENU_MOUSE_POS):
                     sound_select.play()
                     estrategia = 'peor_dano'
@@ -74,6 +76,7 @@ def selection_ia(equipo, seleccionados):
                         equipo_ia.append(mejor_pokemon)
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
                     combat_menu(equipo, seleccionados, equipo_ia)
+                    return
                 if buttons[3].checkForInput(MENU_MOUSE_POS):
                     sound_select.play()
                     estrategia = 'conservar_pp'
@@ -82,5 +85,6 @@ def selection_ia(equipo, seleccionados):
                         equipo_ia.append(mejor_pokemon)
                     pygame.mixer.music.stop()  # Detén la música al ir a play_menu
                     combat_menu(equipo, seleccionados, equipo_ia)
+                    return
 
         pygame.display.update()
